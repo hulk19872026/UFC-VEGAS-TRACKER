@@ -1,0 +1,2294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UFC Vegas 115 | Fight Analysis Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,300;0,400;0,600;0,700;0,800;0,900;1,700&family=Barlow:wght@300;400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0c;
+    --surface: #111118;
+    --surface2: #16161f;
+    --border: #2a2a3a;
+    --red: #e8002a;
+    --red-dim: #7a0015;
+    --gold: #d4a017;
+    --gold-dim: #7a5c00;
+    --blue: #0a7fff;
+    --text: #e8e8f0;
+    --muted: #888899;
+    --green: #00c27a;
+    --orange: #ff6b35;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .site-header {
+    background: linear-gradient(135deg, #0a0a0c 0%, #110005 50%, #0a0a0c 100%);
+    border-bottom: 2px solid var(--red);
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .site-header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 80px,
+      rgba(232,0,42,0.04) 80px,
+      rgba(232,0,42,0.04) 81px
+    );
+  }
+  .header-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 1;
+  }
+  .event-badge {
+    background: var(--red);
+    color: white;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 11px;
+    letter-spacing: 2px;
+    padding: 4px 10px;
+    text-transform: uppercase;
+  }
+  .header-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: clamp(28px, 5vw, 52px);
+    letter-spacing: -1px;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .header-title span { color: var(--red); }
+  .header-meta {
+    text-align: right;
+    font-size: 13px;
+    color: var(--muted);
+    font-family: 'Share Tech Mono', monospace;
+  }
+  .live-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    background: var(--green);
+    border-radius: 50%;
+    margin-right: 6px;
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  /* TABS */
+  .tabs-wrap {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .tabs {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    padding: 0 32px;
+    gap: 0;
+  }
+  .tab-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 16px 24px;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active {
+    color: var(--red);
+    border-bottom-color: var(--red);
+  }
+  .tab-count {
+    background: var(--red);
+    color: white;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 2px;
+    margin-left: 6px;
+    font-weight: 800;
+  }
+
+  /* MAIN CONTENT */
+  .content {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 32px;
+  }
+
+  .section-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--red-dim), transparent);
+  }
+
+  /* FIGHT CARD */
+  .fight-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .fight-card:hover { border-color: #3a3a4a; }
+  .fight-card.main-event {
+    border-color: var(--gold-dim);
+    background: linear-gradient(135deg, var(--surface) 0%, #1a1508 100%);
+  }
+  .fight-card.main-event::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--red), var(--gold));
+  }
+
+  .fight-header {
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+  .fight-label-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .fight-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .fight-label.main { border-color: var(--gold-dim); color: var(--gold); background: rgba(212,160,23,0.08); }
+  .fight-label.co-main { border-color: var(--red-dim); color: var(--red); }
+  .fight-weight {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .fight-toggle {
+    font-size: 12px;
+    color: var(--muted);
+    transition: transform 0.3s;
+  }
+  .fight-toggle.open { transform: rotate(180deg); }
+
+  /* FIGHTER MATCHUP */
+  .fighter-matchup {
+    padding: 24px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 20px;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .fighter-a { text-align: right; }
+  .fighter-b { text-align: left; }
+  .fighter-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: clamp(20px, 3vw, 30px);
+    text-transform: uppercase;
+    line-height: 1;
+  }
+  .fighter-nickname {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 600;
+    margin-top: 2px;
+  }
+  .fighter-record {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    color: var(--gold);
+    margin-top: 6px;
+  }
+  .fighter-meta {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+  .vs-box {
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .vs-text {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 28px;
+    color: var(--red);
+    line-height: 1;
+  }
+  .odds-wrap {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: center;
+  }
+  .odd-chip {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 2px;
+  }
+  .odd-chip.fav { background: rgba(0,194,122,0.15); color: var(--green); border: 1px solid rgba(0,194,122,0.3); }
+  .odd-chip.dog { background: rgba(255,107,53,0.1); color: var(--orange); border: 1px solid rgba(255,107,53,0.3); }
+  .ranking-chip {
+    display: inline-block;
+    background: rgba(212,160,23,0.15);
+    border: 1px solid var(--gold-dim);
+    color: var(--gold);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    margin-top: 4px;
+    letter-spacing: 1px;
+  }
+  .power-bar-wrap { margin-top: 8px; }
+  .power-label {
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .power-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .power-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--red), var(--gold));
+    transition: width 0.8s ease;
+  }
+  .fighter-a .power-bar { }
+  .fighter-a .power-fill { margin-left: auto; /* reversed */ }
+
+  /* FIGHT DETAILS (collapsible) */
+  .fight-details {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.5s ease;
+  }
+  .fight-details.open { max-height: 2000px; }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .stat-row {
+    display: flex;
+    align-items: center;
+    padding: 10px 24px;
+    border-bottom: 1px solid rgba(42,42,58,0.6);
+    gap: 12px;
+  }
+  .stat-label {
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    width: 120px;
+    flex-shrink: 0;
+    font-weight: 600;
+  }
+  .stat-bar-wrap {
+    flex: 1;
+    position: relative;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: visible;
+  }
+  .stat-bar-a, .stat-bar-b {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    border-radius: 3px;
+  }
+  .stat-bar-a {
+    right: 50%;
+    background: linear-gradient(90deg, transparent, var(--blue));
+    transform-origin: right;
+  }
+  .stat-bar-b {
+    left: 50%;
+    background: linear-gradient(90deg, var(--red), transparent);
+    transform-origin: left;
+  }
+  .stat-center { width: 1px; height: 100%; background: var(--muted); position: absolute; left: 50%; }
+
+  .stat-val {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    min-width: 40px;
+    text-align: right;
+  }
+  .stat-val.a { color: var(--blue); text-align: left; order: -3; }
+  .stat-val.b { color: var(--red); }
+
+  /* ANALYSIS PANELS */
+  .analysis-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .analysis-panel {
+    padding: 20px 24px;
+    border-right: 1px solid var(--border);
+  }
+  .analysis-panel:last-child { border-right: none; }
+  .panel-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .advantage-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .adv-icon { font-size: 12px; margin-top: 2px; }
+  .adv-a { color: #6ab4ff; }
+  .adv-b { color: #ff6b6b; }
+
+  .breakdown-text {
+    font-size: 13px;
+    line-height: 1.7;
+    color: #c8c8d8;
+  }
+
+  /* PREDICTION BAR */
+  .prediction-wrap {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .pred-fighter {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .pred-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pred-prob-bar {
+    height: 28px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+  }
+  .pred-fill-a {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    background: linear-gradient(90deg, var(--blue), rgba(10,127,255,0.5));
+    display: flex;
+    align-items: center;
+    padding-left: 10px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .pred-fill-b {
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    background: linear-gradient(90deg, rgba(232,0,42,0.5), var(--red));
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 10px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .pred-method {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .pred-method span {
+    color: var(--gold);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+  }
+  .winner-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0,194,122,0.1);
+    border: 1px solid rgba(0,194,122,0.4);
+    color: var(--green);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 1px;
+    padding: 4px 10px;
+    text-transform: uppercase;
+  }
+
+  /* BETTING + CONFIDENCE */
+  .bet-conf-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+  .bet-panel, .conf-panel {
+    padding: 20px 24px;
+  }
+  .bet-panel { border-right: 1px solid var(--border); }
+
+  .bet-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+    font-size: 13px;
+    gap: 12px;
+  }
+  .bet-key {
+    color: var(--muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+    min-width: 90px;
+    padding-top: 2px;
+  }
+  .bet-val {
+    flex: 1;
+    line-height: 1.5;
+    color: #c8c8d8;
+    text-align: right;
+  }
+  .bet-val.value { color: var(--green); font-weight: 600; }
+  .bet-val.caution { color: var(--orange); font-weight: 600; }
+
+  .conf-badge {
+    display: inline-block;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 22px;
+    letter-spacing: 2px;
+    padding: 4px 12px;
+    margin-bottom: 10px;
+    border: 2px solid;
+  }
+  .conf-badge.HIGH { color: var(--green); border-color: var(--green); background: rgba(0,194,122,0.08); }
+  .conf-badge.MEDIUM { color: var(--gold); border-color: var(--gold); background: rgba(212,160,23,0.08); }
+  .conf-badge.LOW { color: var(--orange); border-color: var(--orange); background: rgba(255,107,53,0.08); }
+  .conf-reason {
+    font-size: 13px;
+    color: #c8c8d8;
+    line-height: 1.6;
+  }
+
+  /* PRELIMS SMALLER CARD */
+  .prelim-card .fighter-name { font-size: clamp(16px, 2vw, 22px); }
+  .prelim-card .fighter-matchup { padding: 16px 20px; }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .content { padding: 16px; }
+    .header-inner { padding: 16px; flex-wrap: wrap; gap: 10px; }
+    .analysis-grid { grid-template-columns: 1fr; }
+    .analysis-panel { border-right: none; border-bottom: 1px solid var(--border); }
+    .bet-conf-grid { grid-template-columns: 1fr; }
+    .bet-panel { border-right: none; border-bottom: 1px solid var(--border); }
+    .fighter-matchup { grid-template-columns: 1fr auto 1fr; gap: 10px; }
+    .stats-grid { grid-template-columns: 1fr; }
+    .prediction-wrap { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 600px) {
+    .tabs { padding: 0 16px; overflow-x: auto; }
+    .tab-btn { padding: 14px 16px; font-size: 13px; white-space: nowrap; }
+    .fighter-name { font-size: 16px; }
+    .stat-label { width: 80px; font-size: 9px; }
+    .header-meta { display: none; }
+  }
+
+  /* ANIMATIONS */
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fight-card { animation: slideIn 0.4s ease both; }
+  .fight-card:nth-child(2) { animation-delay: 0.05s; }
+  .fight-card:nth-child(3) { animation-delay: 0.10s; }
+  .fight-card:nth-child(4) { animation-delay: 0.15s; }
+  .fight-card:nth-child(5) { animation-delay: 0.20s; }
+
+  .hidden { display: none; }
+
+  .trend-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 2px;
+    font-weight: 700;
+    font-family: 'Barlow Condensed', sans-serif;
+    letter-spacing: 0.5px;
+  }
+  .trend-down { background: rgba(232,0,42,0.15); color: #ff6b6b; border: 1px solid rgba(232,0,42,0.3); }
+  .trend-up { background: rgba(0,194,122,0.12); color: var(--green); border: 1px solid rgba(0,194,122,0.3); }
+  .trend-mixed { background: rgba(212,160,23,0.1); color: var(--gold); border: 1px solid rgba(212,160,23,0.3); }
+
+  /* NOTABLE WINS STRIP */
+  .notable-wins-strip {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    border-bottom: 1px solid var(--border);
+    background: #0d0d14;
+  }
+  .wins-side {
+    padding: 14px 20px;
+  }
+  .wins-side.a { border-right: none; }
+  .wins-side.b { border-left: none; }
+  .wins-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .wins-label.a { color: #6ab4ff; }
+  .wins-label.b { color: #ff6b6b; }
+  .wins-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .win-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 3px 9px;
+    border-radius: 2px;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+  }
+  .win-chip.a {
+    background: rgba(10,127,255,0.12);
+    border: 1px solid rgba(10,127,255,0.3);
+    color: #a0d0ff;
+  }
+  .win-chip.b {
+    background: rgba(232,0,42,0.1);
+    border: 1px solid rgba(232,0,42,0.25);
+    color: #ffaaaa;
+  }
+  .win-chip .method {
+    font-size: 10px;
+    opacity: 0.7;
+    font-weight: 600;
+  }
+  .wins-divider {
+    width: 1px;
+    background: var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    position: relative;
+  }
+  .wins-divider-label {
+    position: absolute;
+    background: #0d0d14;
+    padding: 4px 2px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    text-transform: uppercase;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    transform: rotate(180deg);
+  }
+  .no-wins {
+    font-size: 12px;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  /* MARTIAL ARTS SKILL SECTION */
+  .ma-section {
+    border-bottom: 1px solid var(--border);
+    background: #090910;
+  }
+  .ma-section-header {
+    padding: 9px 20px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ma-section-header::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--gold-dim), transparent);
+  }
+  .ma-grid {
+    display: grid;
+    grid-template-columns: 1fr 110px 1fr;
+  }
+  .ma-discipline-col {
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+  }
+  .ma-discipline-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 4px;
+    border-bottom: 1px solid rgba(42,42,58,0.4);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #666677;
+    text-align: center;
+    line-height: 1.2;
+  }
+  .ma-discipline-cell:last-child { border-bottom: none; }
+  .ma-fighter-col-a, .ma-fighter-col-b {
+    display: flex;
+    flex-direction: column;
+  }
+  .ma-skill-cell {
+    display: flex;
+    align-items: center;
+    padding: 7px 16px;
+    border-bottom: 1px solid rgba(42,42,58,0.4);
+    gap: 10px;
+    min-height: 44px;
+  }
+  .ma-skill-cell:last-child { border-bottom: none; }
+  .ma-skill-cell.a { justify-content: flex-end; }
+  .ma-skill-cell.b { justify-content: flex-start; }
+  .ma-dots {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+  .ma-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1.5px solid #333344;
+    background: transparent;
+    flex-shrink: 0;
+  }
+  .ma-dot.filled-1 { background: #444455; border-color: #555566; }
+  .ma-dot.filled-2 { background: #2a4a7a; border-color: #3a5a9a; }
+  .ma-dot.filled-3 { background: var(--blue); border-color: #4aafff; box-shadow: 0 0 4px rgba(10,127,255,0.4); }
+  .ma-dot.filled-4 { background: var(--gold); border-color: #e8b820; box-shadow: 0 0 4px rgba(212,160,23,0.5); }
+  .ma-dot.filled-5 { background: var(--orange); border-color: #ff8a5a; box-shadow: 0 0 5px rgba(255,107,53,0.6); }
+  .ma-dot.filled-6 { background: var(--red); border-color: #ff4466; box-shadow: 0 0 6px rgba(232,0,42,0.7); }
+  .ma-level-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .ma-level-label.lv1 { color: #555566; }
+  .ma-level-label.lv2 { color: #6688aa; }
+  .ma-level-label.lv3 { color: var(--blue); }
+  .ma-level-label.lv4 { color: var(--gold); }
+  .ma-level-label.lv5 { color: var(--orange); }
+  .ma-level-label.lv6 { color: var(--red); }
+  .ma-level-label.lv0 { color: #333344; }
+
+  .upset-alert {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(212,160,23,0.1);
+    border: 1px solid var(--gold-dim);
+    color: var(--gold);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 1px;
+    padding: 3px 9px;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="header-inner">
+    <div>
+      <div class="event-badge">UFC Fight Night 272 · UFC Vegas 115</div>
+      <div class="header-title" style="margin-top:8px">
+        UFC <span>Analysis</span> Dashboard
+      </div>
+      <div style="margin-top:6px; font-size:13px; color:var(--muted);">Meta APEX · Las Vegas, NV · Sat April 4, 2026</div>
+    </div>
+    <div class="header-meta">
+      <div style="margin-bottom:4px"><span class="live-dot"></span>TONIGHT'S CARD</div>
+      <div>MAIN EVENT · Lightweight</div>
+      <div style="font-size:18px; font-family:'Barlow Condensed',sans-serif; font-weight:900; color:white; margin-top:4px;">MOICANO <span style="color:var(--red)">VS</span> DUNCAN</div>
+    </div>
+  </div>
+</header>
+
+<!-- TABS -->
+<div class="tabs-wrap">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('main')">Main Card <span class="tab-count">5</span></button>
+    <button class="tab-btn" onclick="switchTab('prelims')">Prelims <span class="tab-count">8</span></button>
+  </div>
+</div>
+
+<!-- MAIN CARD -->
+<div class="content" id="tab-main">
+
+  <div class="section-label">Main Card · 5 Bouts · Paramount+</div>
+
+  <!-- ==================== FIGHT 1: MOICANO vs DUNCAN ==================== -->
+  <div class="fight-card main-event">
+    <div class="fight-header" onclick="toggleFight('f1')">
+      <div class="fight-label-wrap">
+        <span class="fight-label main">★ Main Event</span>
+        <span class="fight-weight">Lightweight · 5 Rounds</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <span style="font-family:'Barlow Condensed';font-weight:700;font-size:12px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">#10 Ranked</span>
+        <div class="fight-toggle open" id="toggle-f1">▼</div>
+      </div>
+    </div>
+    <div class="fighter-matchup">
+      <div class="fighter-a">
+        <div class="fighter-name">Renato Moicano</div>
+        <div class="fighter-nickname">"Money"</div>
+        <div class="fighter-record">20 - 7 - 1</div>
+        <div class="fighter-meta">🇧🇷 Brazil · 5'11" · 72" Reach · Orthodox · Age 36</div>
+        <span class="trend-chip trend-down">↓ 2-Fight Skid</span>
+        <div class="power-bar-wrap" style="margin-top:8px">
+          <div class="power-label">Power Level: 62</div>
+          <div class="power-bar"><div class="power-fill" style="width:62%"></div></div>
+        </div>
+      </div>
+      <div class="vs-box">
+        <div class="vs-text">VS</div>
+        <div class="odds-wrap">
+          <div class="odd-chip dog">+145</div>
+          <div style="font-size:10px;color:var(--muted);margin:2px 0">ODDS</div>
+          <div class="odd-chip fav">-175</div>
+        </div>
+      </div>
+      <div class="fighter-b">
+        <div class="fighter-name">Chris Duncan</div>
+        <div class="fighter-nickname">"The Problem"</div>
+        <div class="fighter-record">15 - 2</div>
+        <div class="fighter-meta">🏴󠁧󠁢󠁳󠁣󠁴󠁿 Scotland · 5'10" · 71" Reach · Orthodox · Age 32</div>
+        <span class="trend-chip trend-up">↑ 4-Fight Win Streak</span>
+        <div class="power-bar-wrap" style="margin-top:8px">
+          <div class="power-label">Power Level: 70</div>
+          <div class="power-bar"><div class="power-fill" style="width:70%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTABLE WINS STRIP F1 -->
+    <div class="notable-wins-strip">
+      <div class="wins-side a">
+        <div class="wins-label a">🏆 Notable Wins — Moicano</div>
+        <div class="wins-list">
+          <span class="win-chip a">Jalin Turner <span class="method">KO · UFC 300</span></span>
+          <span class="win-chip a">Beneil Dariush <span class="method">DEC</span></span>
+          <span class="win-chip a">Benoit Saint Denis <span class="method">TKO</span></span>
+          <span class="win-chip a">Brad Riddell <span class="method">SUB</span></span>
+          <span class="win-chip a">Rafael Fiziev <span class="method">DEC</span></span>
+        </div>
+      </div>
+      <div class="wins-divider"><span class="wins-divider-label">Notable Wins</span></div>
+      <div class="wins-side b">
+        <div class="wins-label b">🏆 Notable Wins — Duncan</div>
+        <div class="wins-list">
+          <span class="win-chip b">Terrance McKinney <span class="method">SUB R1</span></span>
+          <span class="win-chip b">Mateusz Rebecki <span class="method">DEC</span></span>
+          <span class="win-chip b">Jordan Vucenic <span class="method">SUB R2</span></span>
+          <span class="win-chip b">Bolaji Oki <span class="method">SUB</span></span>
+          <span class="win-chip b">Yanal Ashmouz <span class="method">DEC</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ma-section" id="ma-f1">
+    <div class="ma-section-header">⚔ Martial Arts Skill Assessment</div>
+    <div class="ma-grid">
+      <div class="ma-fighter-col-a"><div class="ma-skill-cell a"><span class="ma-level-label lv4">EXPERT</span><div class="ma-dots"><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv6">WORLD-CLASS</span><div class="ma-dots"><div class="ma-dot filled-6"></div><div class="ma-dot filled-6"></div><div class="ma-dot filled-6"></div><div class="ma-dot filled-6"></div><div class="ma-dot filled-6"></div><div class="ma-dot filled-6"></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv6">WORLD-CLASS</span><div class="ma-dots"><div class="ma-dot filled-6"></div><div class="ma-dot filled-6"></div><div class="ma-dot filled-6"></div><div class="ma-dot filled-6"></div><div class="ma-dot filled-6"></div><div class="ma-dot filled-6"></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv3">ADVANCED</span><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv1">NOVICE</span><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv0">UNTRAINED</span><div class="ma-dots"><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div></div>
+      <div class="ma-discipline-col"><div class="ma-discipline-cell">Boxing</div><div class="ma-discipline-cell">Grappling</div><div class="ma-discipline-cell">BJJ</div><div class="ma-discipline-cell">Muay Thai</div><div class="ma-discipline-cell">Karate</div><div class="ma-discipline-cell">Kung Fu</div></div>
+      <div class="ma-fighter-col-b"><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv4">EXPERT</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv4">EXPERT</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv3">ADVANCED</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv3">ADVANCED</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">NOVICE</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv0">UNTRAINED</span></div></div>
+    </div>
+  </div>
+
+    <div class="fight-details open" id="details-f1">
+      <!-- STAT COMPARISON -->
+      <div style="padding:16px 24px 8px;border-bottom:1px solid var(--border)">
+        <div style="display:flex;justify-content:space-between;font-family:'Barlow Condensed';font-weight:700;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:10px">
+          <span style="color:#6ab4ff">← MOICANO</span>
+          <span style="color:var(--muted)">STAT COMPARISON</span>
+          <span style="color:#ff6b6b">DUNCAN →</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <!-- Sig Str/Min -->
+          <div class="stat-row" style="background:var(--surface2);padding:8px 16px;border-radius:2px">
+            <span class="stat-val a">4.17</span>
+            <span class="stat-label" style="text-align:center;width:130px">Sig Str/Min</span>
+            <div class="stat-bar-wrap">
+              <div class="stat-bar-a" style="width:35%"></div>
+              <div class="stat-bar-b" style="width:44%"></div>
+              <div class="stat-center"></div>
+            </div>
+            <span class="stat-val b">5.02</span>
+          </div>
+          <!-- Str Accuracy -->
+          <div class="stat-row" style="padding:8px 16px">
+            <span class="stat-val a">48%</span>
+            <span class="stat-label" style="text-align:center;width:130px">Str Accuracy</span>
+            <div class="stat-bar-wrap">
+              <div class="stat-bar-a" style="width:48%"></div>
+              <div class="stat-bar-b" style="width:46%"></div>
+              <div class="stat-center"></div>
+            </div>
+            <span class="stat-val b">46%</span>
+          </div>
+          <!-- Str Defense -->
+          <div class="stat-row" style="background:var(--surface2);padding:8px 16px;border-radius:2px">
+            <span class="stat-val a" style="color:var(--green)">59%</span>
+            <span class="stat-label" style="text-align:center;width:130px">Str Defense</span>
+            <div class="stat-bar-wrap">
+              <div class="stat-bar-a" style="width:59%"></div>
+              <div class="stat-bar-b" style="width:51%"></div>
+              <div class="stat-center"></div>
+            </div>
+            <span class="stat-val b" style="color:var(--orange)">51%</span>
+          </div>
+          <!-- Str Absorbed -->
+          <div class="stat-row" style="padding:8px 16px">
+            <span class="stat-val a" style="color:var(--green)">3.57</span>
+            <span class="stat-label" style="text-align:center;width:130px">Absorbed/Min</span>
+            <div class="stat-bar-wrap">
+              <div class="stat-bar-a" style="width:35%"></div>
+              <div class="stat-bar-b" style="width:49%"></div>
+              <div class="stat-center"></div>
+            </div>
+            <span class="stat-val b" style="color:var(--orange)">4.82</span>
+          </div>
+          <!-- TD Avg -->
+          <div class="stat-row" style="background:var(--surface2);padding:8px 16px;border-radius:2px">
+            <span class="stat-val a">1.67</span>
+            <span class="stat-label" style="text-align:center;width:130px">TD Avg</span>
+            <div class="stat-bar-wrap">
+              <div class="stat-bar-a" style="width:25%"></div>
+              <div class="stat-bar-b" style="width:48%"></div>
+              <div class="stat-center"></div>
+            </div>
+            <span class="stat-val b">3.27</span>
+          </div>
+          <!-- TD Defense -->
+          <div class="stat-row" style="padding:8px 16px">
+            <span class="stat-val a" style="color:var(--green)">62%</span>
+            <span class="stat-label" style="text-align:center;width:130px">TD Defense</span>
+            <div class="stat-bar-wrap">
+              <div class="stat-bar-a" style="width:62%"></div>
+              <div class="stat-bar-b" style="width:50%"></div>
+              <div class="stat-center"></div>
+            </div>
+            <span class="stat-val b">50%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ANALYSIS PANELS -->
+      <div class="analysis-grid">
+        <div class="analysis-panel">
+          <div class="panel-title">Key Advantages</div>
+          <div style="margin-bottom:14px">
+            <div style="font-size:11px;color:#6ab4ff;letter-spacing:1px;text-transform:uppercase;font-weight:700;margin-bottom:8px">🔵 Moicano</div>
+            <div class="advantage-item"><span class="adv-icon adv-a">▸</span>Elite striking defense (59% — 8pts better)</div>
+            <div class="advantage-item"><span class="adv-icon adv-a">▸</span>Lower damage absorbed (3.57 vs 4.82/min)</div>
+            <div class="advantage-item"><span class="adv-icon adv-a">▸</span>World-class BJJ — 10 submission wins</div>
+            <div class="advantage-item"><span class="adv-icon adv-a">▸</span>Top-5 experience (Makhachev, Tsarukyan)</div>
+            <div class="advantage-item"><span class="adv-icon adv-a">▸</span>Higher striking accuracy (48% vs 46%)</div>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#ff6b6b;letter-spacing:1px;text-transform:uppercase;font-weight:700;margin-bottom:8px">🔴 Duncan</div>
+            <div class="advantage-item"><span class="adv-icon adv-b">▸</span>Higher volume output (5.02 sig str/min)</div>
+            <div class="advantage-item"><span class="adv-icon adv-b">▸</span>Superior wrestling offense (3.27 TD avg)</div>
+            <div class="advantage-item"><span class="adv-icon adv-b">▸</span>Youth & momentum (4-fight streak, age 32)</div>
+            <div class="advantage-item"><span class="adv-icon adv-b">▸</span>Wrecking-ball pressure style</div>
+            <div class="advantage-item"><span class="adv-icon adv-b">▸</span>11 finishes in 15 wins (73.3% finish rate)</div>
+          </div>
+        </div>
+        <div class="analysis-panel">
+          <div class="panel-title">Fight Breakdown</div>
+          <div class="breakdown-text">
+            <p style="margin-bottom:8px"><strong style="color:var(--gold)">Rounds 1-2:</strong> Duncan storms forward with his high-output pressure game, attempting to overwhelm Moicano early. "Money" looks to counter behind a stiff jab, using his 8-point defensive advantage to absorb less punishment.</p>
+            <p style="margin-bottom:8px"><strong style="color:var(--gold)">Mid-Fight:</strong> Duncan's 4.82 str absorbed/min is a red flag — Moicano's counter-striking and elite read on timing will exploit this. Expect Moicano to target the clinch and look for opportunistic takedowns to his BJJ game.</p>
+            <p><strong style="color:var(--gold)">Late Rounds:</strong> Both train at ATT (creating unique camp dynamics). Duncan's cardio over 5 rounds is untested at this level. Moicano's championship experience in deep water is a significant edge if the fight goes long.</p>
+          </div>
+        </div>
+        <div class="analysis-panel">
+          <div class="panel-title">Notable Wins Context</div>
+          <div class="breakdown-text">
+            <div style="margin-bottom:12px">
+              <div style="font-size:11px;color:#6ab4ff;text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:6px">Moicano's Resume</div>
+              <div style="font-size:12px;color:var(--muted);line-height:1.8">
+                vs Islam Makhachev (title) · vs Arman Tsarukyan · KO Jalin Turner (UFC 300) · TKO Benoit Saint Denis · dec. Beneil Dariush
+              </div>
+            </div>
+            <div>
+              <div style="font-size:11px;color:#ff6b6b;text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:6px">Duncan's Resume</div>
+              <div style="font-size:12px;color:var(--muted);line-height:1.8">
+                Sub Terrance McKinney · dec. Mateusz Rebecki · Sub Jordan Vucenic · Sub Bolaji Oki
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PREDICTION -->
+      <div class="prediction-wrap">
+        <div class="pred-fighter">
+          <div class="pred-name">Moicano</div>
+          <div class="pred-prob-bar" style="height:28px;background:var(--border);border-radius:3px;overflow:hidden;position:relative;margin-top:4px">
+            <div class="pred-fill-a" style="width:38%;background:linear-gradient(90deg,#0a7fff,rgba(10,127,255,0.4))">38%</div>
+          </div>
+          <div class="pred-method">Via: <span>Submission / Decision</span></div>
+        </div>
+        <div style="text-align:center;padding-top:4px">
+          <div style="font-family:'Barlow Condensed';font-weight:900;font-size:12px;letter-spacing:2px;color:var(--muted);text-transform:uppercase">Predicted Winner</div>
+          <div class="winner-badge" style="margin-top:8px;display:flex;justify-content:center">✓ Chris Duncan</div>
+          <div style="margin-top:10px;font-size:11px;color:var(--muted)">Method</div>
+          <div style="font-family:'Barlow Condensed';font-weight:900;font-size:18px;color:var(--gold);letter-spacing:1px">KO/TKO or Sub</div>
+        </div>
+        <div class="pred-fighter" style="align-items:flex-end">
+          <div class="pred-name">Duncan</div>
+          <div class="pred-prob-bar" style="height:28px;background:var(--border);border-radius:3px;overflow:hidden;position:relative;margin-top:4px;width:100%">
+            <div class="pred-fill-b" style="width:62%;right:0;left:auto;background:linear-gradient(90deg,rgba(232,0,42,0.4),#e8002a)">62%</div>
+          </div>
+          <div class="pred-method" style="text-align:right">Via: <span>Stoppage Mid-Late Rounds</span></div>
+        </div>
+      </div>
+
+      <!-- BETTING + CONFIDENCE -->
+      <div class="bet-conf-grid">
+        <div class="bet-panel">
+          <div class="panel-title">Betting Edge</div>
+          <div class="bet-row"><span class="bet-key">Favored</span><span class="bet-val">Chris Duncan (-175) — justified by youth, momentum & volume</span></div>
+          <div class="bet-row"><span class="bet-key">Value Bet</span><span class="bet-val value">Moicano ML (+145) — elite BJJ, defensive edge, and resume make him live</span></div>
+          <div class="bet-row"><span class="bet-key">Prop</span><span class="bet-val value">Duncan by Stoppage (preferred) — 11/15 wins by finish</span></div>
+          <div class="bet-row"><span class="bet-key">Upset Alert</span><span class="bet-val caution">Moicano sub in Rounds 3-5 if he survives early pressure</span></div>
+          <div class="bet-row"><span class="bet-key">Avoid</span><span class="bet-val">Over/Under — style clash makes total unpredictable</span></div>
+        </div>
+        <div class="conf-panel">
+          <div class="panel-title">Confidence Rating</div>
+          <div class="conf-badge MEDIUM">MEDIUM</div>
+          <div class="conf-reason">Duncan's youth, momentum, and output give him a statistical edge, but Moicano's defensive metrics, elite submission game, and championship-level experience create genuine upset potential. ATT camp dynamics (both fighters train together) is an unusual wildcard. Pick Duncan, but respect the dog.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FIGHT 2: JANDIROBA vs RICCI ==================== -->
+  <div class="fight-card">
+    <div class="fight-header" onclick="toggleFight('f2')">
+      <div class="fight-label-wrap">
+        <span class="fight-label co-main">Co-Main</span>
+        <span class="fight-weight">Women's Strawweight · 3 Rounds</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <span style="font-family:'Barlow Condensed';font-weight:700;font-size:12px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">#3 vs #7</span>
+        <div class="fight-toggle" id="toggle-f2">▼</div>
+      </div>
+    </div>
+    <div class="fighter-matchup">
+      <div class="fighter-a">
+        <div class="fighter-name">Virna Jandiroba</div>
+        <div class="fighter-nickname">"Carcara"</div>
+        <div class="fighter-record">22 - 4</div>
+        <div class="fighter-meta">🇧🇷 Brazil · 5'3" · 64" Reach · Orthodox · Age 37</div>
+        <span class="ranking-chip">#3 Strawweight</span><br>
+        <span class="trend-chip trend-down" style="margin-top:4px">L — Dern (Title Shot)</span>
+        <div class="power-bar-wrap" style="margin-top:8px">
+          <div class="power-label">Power Level: 55</div>
+          <div class="power-bar"><div class="power-fill" style="width:55%"></div></div>
+        </div>
+      </div>
+      <div class="vs-box">
+        <div class="vs-text">VS</div>
+        <div class="odds-wrap">
+          <div class="odd-chip fav">-130</div>
+          <div style="font-size:10px;color:var(--muted);margin:2px 0">ODDS</div>
+          <div class="odd-chip dog">+110</div>
+        </div>
+      </div>
+      <div class="fighter-b">
+        <div class="fighter-name">Tabatha Ricci</div>
+        <div class="fighter-nickname">"Baby Shark"</div>
+        <div class="fighter-record">12 - 3</div>
+        <div class="fighter-meta">🇧🇷 Brazil · 5'1" · 61" Reach · Orthodox · Age 31</div>
+        <span class="ranking-chip">#7 Strawweight</span><br>
+        <span class="trend-chip trend-up" style="margin-top:4px">W — TKO Ribas</span>
+        <div class="power-bar-wrap" style="margin-top:8px">
+          <div class="power-label">Power Level: 52</div>
+          <div class="power-bar"><div class="power-fill" style="width:52%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTABLE WINS STRIP F2 -->
+    <div class="notable-wins-strip">
+      <div class="wins-side a">
+        <div class="wins-label a">🏆 Notable Wins — Jandiroba</div>
+        <div class="wins-list">
+          <span class="win-chip a">Yan Xiaonan <span class="method">DEC</span></span>
+          <span class="win-chip a">Amanda Lemos <span class="method">DEC</span></span>
+          <span class="win-chip a">Lupita Godinez <span class="method">DEC</span></span>
+          <span class="win-chip a">Marina Rodriguez <span class="method">SUB</span></span>
+          <span class="win-chip a">Loopy Godinez <span class="method">DEC</span></span>
+        </div>
+      </div>
+      <div class="wins-divider"><span class="wins-divider-label">Notable Wins</span></div>
+      <div class="wins-side b">
+        <div class="wins-label b">🏆 Notable Wins — Ricci</div>
+        <div class="wins-list">
+          <span class="win-chip b">Amanda Ribas <span class="method">TKO R2</span></span>
+          <span class="win-chip b">Angela Hill <span class="method">DEC</span></span>
+          <span class="win-chip b">Tecia Pennington <span class="method">DEC</span></span>
+          <span class="win-chip b">Gillian Robertson <span class="method">DEC</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ma-section" id="ma-f2">
+    <div class="ma-section-header">⚔ Martial Arts Skill Assessment</div>
+    <div class="ma-grid">
+      <div class="ma-fighter-col-a"><div class="ma-skill-cell a"><span class="ma-level-label lv3">ADVANCED</span><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv6">WORLD-CLASS</span><div class="ma-dots"><div class="ma-dot filled-6"></div><div class="ma-dot filled-6"></div><div class="ma-dot filled-6"></div><div class="ma-dot filled-6"></div><div class="ma-dot filled-6"></div><div class="ma-dot filled-6"></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv6">WORLD-CLASS</span><div class="ma-dots"><div class="ma-dot filled-6"></div><div class="ma-dot filled-6"></div><div class="ma-dot filled-6"></div><div class="ma-dot filled-6"></div><div class="ma-dot filled-6"></div><div class="ma-dot filled-6"></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv3">ADVANCED</span><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv1">NOVICE</span><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv0">UNTRAINED</span><div class="ma-dots"><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div></div>
+      <div class="ma-discipline-col"><div class="ma-discipline-cell">Boxing</div><div class="ma-discipline-cell">Grappling</div><div class="ma-discipline-cell">BJJ</div><div class="ma-discipline-cell">Muay Thai</div><div class="ma-discipline-cell">Karate</div><div class="ma-discipline-cell">Kung Fu</div></div>
+      <div class="ma-fighter-col-b"><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv4">EXPERT</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv4">EXPERT</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv4">EXPERT</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv4">EXPERT</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">NOVICE</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv0">UNTRAINED</span></div></div>
+    </div>
+  </div>
+    <div class="fight-details" id="details-f2">
+      <div style="padding:16px 24px 8px;border-bottom:1px solid var(--border)">
+        <div style="display:flex;justify-content:space-between;font-family:'Barlow Condensed';font-weight:700;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:10px">
+          <span style="color:#6ab4ff">← JANDIROBA</span>
+          <span>STAT COMPARISON</span>
+          <span style="color:#ff6b6b">RICCI →</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="stat-row" style="background:var(--surface2);padding:8px 16px;border-radius:2px">
+            <span class="stat-val a">2.33</span>
+            <span class="stat-label" style="text-align:center;width:130px">Sig Str/Min</span>
+            <div class="stat-bar-wrap"><div class="stat-bar-a" style="width:22%"></div><div class="stat-bar-b" style="width:40%"></div><div class="stat-center"></div></div>
+            <span class="stat-val b">4.18</span>
+          </div>
+          <div class="stat-row" style="padding:8px 16px">
+            <span class="stat-val a" style="color:var(--green)">41%</span>
+            <span class="stat-label" style="text-align:center;width:130px">Str Accuracy</span>
+            <div class="stat-bar-wrap"><div class="stat-bar-a" style="width:41%"></div><div class="stat-bar-b" style="width:36%"></div><div class="stat-center"></div></div>
+            <span class="stat-val b">36%</span>
+          </div>
+          <div class="stat-row" style="background:var(--surface2);padding:8px 16px;border-radius:2px">
+            <span class="stat-val a">55%</span>
+            <span class="stat-label" style="text-align:center;width:130px">Str Defense</span>
+            <div class="stat-bar-wrap"><div class="stat-bar-a" style="width:55%"></div><div class="stat-bar-b" style="width:57%"></div><div class="stat-center"></div></div>
+            <span class="stat-val b">57%</span>
+          </div>
+          <div class="stat-row" style="padding:8px 16px">
+            <span class="stat-val a" style="color:var(--green)">2.90</span>
+            <span class="stat-label" style="text-align:center;width:130px">Absorbed/Min</span>
+            <div class="stat-bar-wrap"><div class="stat-bar-a" style="width:28%"></div><div class="stat-bar-b" style="width:50%"></div><div class="stat-center"></div></div>
+            <span class="stat-val b" style="color:var(--orange)">5.19</span>
+          </div>
+          <div class="stat-row" style="background:var(--surface2);padding:8px 16px;border-radius:2px">
+            <span class="stat-val a" style="color:var(--green)">2.85</span>
+            <span class="stat-label" style="text-align:center;width:130px">TD Avg</span>
+            <div class="stat-bar-wrap"><div class="stat-bar-a" style="width:50%"></div><div class="stat-bar-b" style="width:47%"></div><div class="stat-center"></div></div>
+            <span class="stat-val b">2.69</span>
+          </div>
+          <div class="stat-row" style="padding:8px 16px">
+            <span class="stat-val a">74%</span>
+            <span class="stat-label" style="text-align:center;width:130px">TD Defense</span>
+            <div class="stat-bar-wrap"><div class="stat-bar-a" style="width:74%"></div><div class="stat-bar-b" style="width:78%"></div><div class="stat-center"></div></div>
+            <span class="stat-val b" style="color:var(--green)">78%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="analysis-grid">
+        <div class="analysis-panel">
+          <div class="panel-title">Key Advantages</div>
+          <div style="margin-bottom:14px">
+            <div style="font-size:11px;color:#6ab4ff;letter-spacing:1px;text-transform:uppercase;font-weight:700;margin-bottom:8px">🔵 Jandiroba</div>
+            <div class="advantage-item"><span class="adv-icon adv-a">▸</span>Elite BJJ — 14 submission wins in career</div>
+            <div class="advantage-item"><span class="adv-icon adv-a">▸</span>Size & reach edge (2" taller, 3" longer reach)</div>
+            <div class="advantage-item"><span class="adv-icon adv-a">▸</span>Title fight experience vs Mackenzie Dern</div>
+            <div class="advantage-item"><span class="adv-icon adv-a">▸</span>Higher striking accuracy (41% vs 36%)</div>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#ff6b6b;letter-spacing:1px;text-transform:uppercase;font-weight:700;margin-bottom:8px">🔴 Ricci</div>
+            <div class="advantage-item"><span class="adv-icon adv-b">▸</span>Age advantage (31 vs 37) — athleticism edge</div>
+            <div class="advantage-item"><span class="adv-icon adv-b">▸</span>Higher volume & recent momentum (TKO win)</div>
+            <div class="advantage-item"><span class="adv-icon adv-b">▸</span>Superior TD defense (78% vs 74%)</div>
+            <div class="advantage-item"><span class="adv-icon adv-b">▸</span>Dangerous elbows in clinch range</div>
+          </div>
+        </div>
+        <div class="analysis-panel">
+          <div class="panel-title">Fight Breakdown</div>
+          <div class="breakdown-text">
+            <p style="margin-bottom:8px"><strong style="color:var(--gold)">Striking Phase:</strong> Ricci's volume output (4.18 vs 2.33/min) means she wins early exchanges on the feet. However, Jandiroba's reach and accuracy edge should neutralize this as the fight develops.</p>
+            <p style="margin-bottom:8px"><strong style="color:var(--gold)">Grappling Phase:</strong> Classic BJJ battle — both have black belt pedigrees. Jandiroba's 14 submission wins vs Ricci's 78% TD defense sets up a chess match. Ricci successfully frustrated Jandiroba-style grapplers before.</p>
+            <p><strong style="color:var(--gold)">X-Factor:</strong> Age is real here. Jandiroba turns 38 in May. If Ricci's cardio outpaces her, it could be decisive in Round 3. This fight likely goes to the judges.</p>
+          </div>
+        </div>
+        <div class="analysis-panel">
+          <div class="panel-title">Context & Trends</div>
+          <div class="breakdown-text">
+            <div style="margin-bottom:10px">Jandiroba went 5-0 before her title shot loss to Mackenzie Dern, defeating Yan Xiaonan, Amanda Lemos & Lupita Godinez. She was baffingly outworked from bottom position in that loss.</div>
+            <div>Ricci recently showed power she hadn't displayed before by finishing Amanda Ribas with elbows. However, Ribas' level of competition is modest compared to Jandiroba's.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="prediction-wrap">
+        <div class="pred-fighter">
+          <div class="pred-name">Jandiroba</div>
+          <div class="pred-prob-bar" style="height:28px;background:var(--border);border-radius:3px;overflow:hidden;position:relative;margin-top:4px">
+            <div class="pred-fill-a" style="width:57%;background:linear-gradient(90deg,#0a7fff,rgba(10,127,255,0.4))">57%</div>
+          </div>
+          <div class="pred-method">Via: <span>Decision / Submission</span></div>
+        </div>
+        <div style="text-align:center;padding-top:4px">
+          <div style="font-family:'Barlow Condensed';font-weight:900;font-size:12px;letter-spacing:2px;color:var(--muted);text-transform:uppercase">Predicted Winner</div>
+          <div class="winner-badge" style="margin-top:8px;display:flex;justify-content:center">✓ Jandiroba</div>
+          <div style="margin-top:10px;font-size:11px;color:var(--muted)">Method</div>
+          <div style="font-family:'Barlow Condensed';font-weight:900;font-size:18px;color:var(--gold);letter-spacing:1px">Decision</div>
+        </div>
+        <div class="pred-fighter" style="align-items:flex-end">
+          <div class="pred-name">Ricci</div>
+          <div class="pred-prob-bar" style="height:28px;background:var(--border);border-radius:3px;overflow:hidden;position:relative;margin-top:4px;width:100%">
+            <div class="pred-fill-b" style="width:43%;right:0;left:auto;background:linear-gradient(90deg,rgba(232,0,42,0.4),#e8002a)">43%</div>
+          </div>
+          <div class="pred-method" style="text-align:right">Via: <span>Decision / Late Finish</span></div>
+        </div>
+      </div>
+
+      <div class="bet-conf-grid">
+        <div class="bet-panel">
+          <div class="panel-title">Betting Edge</div>
+          <div class="bet-row"><span class="bet-key">Favored</span><span class="bet-val">Jandiroba (-130) — ranking & grappling superiority</span></div>
+          <div class="bet-row"><span class="bet-key">Value Bet</span><span class="bet-val value">Ricci ML (+110) — age differential & momentum make her a live dog</span></div>
+          <div class="bet-row"><span class="bet-key">Best Prop</span><span class="bet-val value">Fight Goes Distance (-445) — neither is a reliable finisher</span></div>
+          <div class="bet-row"><span class="bet-key">Caution</span><span class="bet-val caution">Jandiroba's recent form (loss to Dern) and age raise questions at -130</span></div>
+        </div>
+        <div class="conf-panel">
+          <div class="panel-title">Confidence Rating</div>
+          <div class="conf-badge LOW">LOW</div>
+          <div class="conf-reason">Almost a coin flip. Both fighters cancel each other out in grappling. Jandiroba has the BJJ edge and experience, but Ricci's age, athleticism, and recent finishing form create real upset potential. The line at -130/-120 is essentially calling it a pick 'em.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FIGHT 3: YAKHYAEV vs RIBEIRO ==================== -->
+  <div class="fight-card">
+    <div class="fight-header" onclick="toggleFight('f3')">
+      <div class="fight-label-wrap">
+        <span class="fight-label">Main Card</span>
+        <span class="fight-weight">Light Heavyweight · 3 Rounds</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <span class="upset-alert">🔥 Prospect Showcase</span>
+        <div class="fight-toggle" id="toggle-f3">▼</div>
+      </div>
+    </div>
+    <div class="fighter-matchup">
+      <div class="fighter-a">
+        <div class="fighter-name">A.R. Yakhyaev</div>
+        <div class="fighter-nickname">"The Prospect"</div>
+        <div class="fighter-record">8 - 0</div>
+        <div class="fighter-meta">🇹🇷 Chechen/Turkey · Age 25 · Unranked</div>
+        <span class="trend-chip trend-up">↑ UFC Debut KO in 33 sec</span>
+        <div class="power-bar-wrap" style="margin-top:8px">
+          <div class="power-label">Power Level: 88</div>
+          <div class="power-bar"><div class="power-fill" style="width:88%"></div></div>
+        </div>
+      </div>
+      <div class="vs-box">
+        <div class="vs-text">VS</div>
+        <div class="odds-wrap">
+          <div class="odd-chip fav" style="font-size:10px">-1400</div>
+          <div style="font-size:10px;color:var(--muted);margin:2px 0">ODDS</div>
+          <div class="odd-chip dog" style="font-size:10px">+800</div>
+        </div>
+      </div>
+      <div class="fighter-b">
+        <div class="fighter-name">Brendson Ribeiro</div>
+        <div class="fighter-nickname">"The Gorilla"</div>
+        <div class="fighter-record">17 - 9</div>
+        <div class="fighter-meta">🇧🇷 Brazil · 81" Reach · Age ~29 · 2-4 UFC</div>
+        <span class="trend-chip trend-down">↓ 2 Consecutive TKO Losses</span>
+        <div class="power-bar-wrap" style="margin-top:8px">
+          <div class="power-label">Power Level: 55</div>
+          <div class="power-bar"><div class="power-fill" style="width:55%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTABLE WINS STRIP F3 -->
+    <div class="notable-wins-strip">
+      <div class="wins-side a">
+        <div class="wins-label a">🏆 Notable Wins — Yakhyaev</div>
+        <div class="wins-list">
+          <span class="win-chip a">Raffael Cerqueira <span class="method">SUB 33sec UFC</span></span>
+          <span class="win-chip a">Alik Lorenz <span class="method">TKO 30sec CS</span></span>
+          <span class="win-chip a" style="background:rgba(0,194,122,0.1);border-color:rgba(0,194,122,0.3);color:#a0ffd8">8-0 UNDEFEATED <span class="method">7 Stoppages</span></span>
+        </div>
+      </div>
+      <div class="wins-divider"><span class="wins-divider-label">Notable Wins</span></div>
+      <div class="wins-side b">
+        <div class="wins-label b">🏆 Notable Wins — Ribeiro</div>
+        <div class="wins-list">
+          <span class="win-chip b">Diyar Nurgozhay <span class="method">Kimura</span></span>
+          <span class="win-chip b">Caio Machado <span class="method">Split DEC</span></span>
+          <span class="win-chip b" style="background:rgba(255,107,53,0.1);border-color:rgba(255,107,53,0.3);color:#ffccaa">2-4 UFC Record <span class="method">Limited Wins</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ma-section" id="ma-f3">
+    <div class="ma-section-header">⚔ Martial Arts Skill Assessment</div>
+    <div class="ma-grid">
+      <div class="ma-fighter-col-a"><div class="ma-skill-cell a"><span class="ma-level-label lv5">ELITE</span><div class="ma-dots"><div class="ma-dot filled-5"></div><div class="ma-dot filled-5"></div><div class="ma-dot filled-5"></div><div class="ma-dot filled-5"></div><div class="ma-dot filled-5"></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv5">ELITE</span><div class="ma-dots"><div class="ma-dot filled-5"></div><div class="ma-dot filled-5"></div><div class="ma-dot filled-5"></div><div class="ma-dot filled-5"></div><div class="ma-dot filled-5"></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv4">EXPERT</span><div class="ma-dots"><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv4">EXPERT</span><div class="ma-dots"><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv1">NOVICE</span><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv0">UNTRAINED</span><div class="ma-dots"><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div></div>
+      <div class="ma-discipline-col"><div class="ma-discipline-cell">Boxing</div><div class="ma-discipline-cell">Grappling</div><div class="ma-discipline-cell">BJJ</div><div class="ma-discipline-cell">Muay Thai</div><div class="ma-discipline-cell">Karate</div><div class="ma-discipline-cell">Kung Fu</div></div>
+      <div class="ma-fighter-col-b"><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">BEGINNER</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">BEGINNER</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">BEGINNER</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">BEGINNER</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">NOVICE</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv0">UNTRAINED</span></div></div>
+    </div>
+  </div>
+    <div class="fight-details" id="details-f3">
+      <div class="analysis-grid">
+        <div class="analysis-panel">
+          <div class="panel-title">Key Advantages</div>
+          <div style="margin-bottom:14px">
+            <div style="font-size:11px;color:#6ab4ff;letter-spacing:1px;text-transform:uppercase;font-weight:700;margin-bottom:8px">🔵 Yakhyaev</div>
+            <div class="advantage-item"><span class="adv-icon adv-a">▸</span>Undefeated (8-0) with 7 stoppage wins</div>
+            <div class="advantage-item"><span class="adv-icon adv-a">▸</span>30-sec TKO on Contender Series + 33-sec Sub in UFC debut</div>
+            <div class="advantage-item"><span class="adv-icon adv-a">▸</span>Explosive power + elite finishing instinct</div>
+            <div class="advantage-item"><span class="adv-icon adv-a">▸</span>Age & athleticism (25 years old)</div>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#ff6b6b;letter-spacing:1px;text-transform:uppercase;font-weight:700;margin-bottom:8px">🔴 Ribeiro</div>
+            <div class="advantage-item"><span class="adv-icon adv-b">▸</span>Massive reach advantage (81") — longest arms in the division</div>
+            <div class="advantage-item"><span class="adv-icon adv-b">▸</span>Underrated grappling (kimura over Nurgozhay)</div>
+            <div class="advantage-item"><span class="adv-icon adv-b">▸</span>Only 63 total seconds in Yakhyaev's UFC career</div>
+          </div>
+        </div>
+        <div class="analysis-panel">
+          <div class="panel-title">Fight Breakdown</div>
+          <div class="breakdown-text">
+            <p style="margin-bottom:8px"><strong style="color:var(--gold)">Pattern:</strong> Yakhyaev storms forward, takes center cage, and immediately pressures. His record shows he doesn't waste time — both UFC appearances ended inside 33 seconds.</p>
+            <p style="margin-bottom:8px"><strong style="color:var(--gold)">Ribeiro's Path:</strong> Needs to survive rounds 1-2 and expose Yakhyaev's cardio (never been past 63 seconds in UFC). His 81" reach could keep distance, but Ribeiro's fight IQ and reckless exchanges have gotten him stopped before.</p>
+            <p><strong style="color:var(--gold)">Likely Outcome:</strong> Yakhyaev finishes this quickly. 5 of Ribeiro's 9 losses came by KO — durability is a real concern against a prospect with this kind of explosiveness.</p>
+          </div>
+        </div>
+        <div class="analysis-panel">
+          <div class="panel-title">Betting Context</div>
+          <div class="breakdown-text">
+            <div style="margin-bottom:12px">Yakhyaev at -1400 may be one of the most lopsided UFC lines ever posted. The math is brutal — to profit $100, you must risk $1,400.</div>
+            <div style="margin-bottom:12px">Ribeiro path to victory requires Yakhyaev's untested gas tank to fail AND for Ribeiro to land a perfectly-timed shot.</div>
+            <div>Yakhyaev's preferred submission finishes at +odds is the best angle if you want action on this fight.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="prediction-wrap">
+        <div class="pred-fighter">
+          <div class="pred-name">Yakhyaev</div>
+          <div class="pred-prob-bar" style="height:28px;background:var(--border);border-radius:3px;overflow:hidden;position:relative;margin-top:4px">
+            <div class="pred-fill-a" style="width:91%;background:linear-gradient(90deg,#0a7fff,rgba(10,127,255,0.4))">91%</div>
+          </div>
+          <div class="pred-method">Via: <span>KO/TKO or Submission R1</span></div>
+        </div>
+        <div style="text-align:center;padding-top:4px">
+          <div class="winner-badge" style="margin-top:8px;display:flex;justify-content:center">✓ Yakhyaev</div>
+          <div style="font-family:'Barlow Condensed';font-weight:900;font-size:18px;color:var(--gold);letter-spacing:1px;margin-top:10px">KO/Sub R1</div>
+        </div>
+        <div class="pred-fighter" style="align-items:flex-end">
+          <div class="pred-name">Ribeiro</div>
+          <div class="pred-prob-bar" style="height:28px;background:var(--border);border-radius:3px;overflow:hidden;position:relative;margin-top:4px;width:100%">
+            <div class="pred-fill-b" style="width:9%;right:0;left:auto;background:linear-gradient(90deg,rgba(232,0,42,0.4),#e8002a)">9%</div>
+          </div>
+          <div class="pred-method" style="text-align:right">Via: <span>Hail Mary KO R2/3</span></div>
+        </div>
+      </div>
+
+      <div class="bet-conf-grid">
+        <div class="bet-panel">
+          <div class="panel-title">Betting Edge</div>
+          <div class="bet-row"><span class="bet-key">Best Bet</span><span class="bet-val value">Yakhyaev by Submission (+money) — his preferred method yields plus-odds</span></div>
+          <div class="bet-row"><span class="bet-key">Prop</span><span class="bet-val value">Under 1.5 Rounds (-520) — both UFC fights ended before 60 seconds</span></div>
+          <div class="bet-row"><span class="bet-key">Skip</span><span class="bet-val caution">Yakhyaev ML (-1400) — no value; need ~$1400 risk for $100 profit</span></div>
+          <div class="bet-row"><span class="bet-key">Dart Throw</span><span class="bet-val caution">Ribeiro ML (+800) — one punch could change everything, but not recommended</span></div>
+        </div>
+        <div class="conf-panel">
+          <div class="panel-title">Confidence Rating</div>
+          <div class="conf-badge HIGH">HIGH</div>
+          <div class="conf-reason">This is the most lopsided fight on the card. Yakhyaev is a certified wrecking machine with 7 stoppages in 8 wins, Ribeiro has terrible durability (5 KO losses), poor fight IQ, and is coming off back-to-back TKO defeats. The result is nearly certain — only the method and timing is in question.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FIGHT 4: EWING vs ESTEVAM ==================== -->
+  <div class="fight-card">
+    <div class="fight-header" onclick="toggleFight('f4')">
+      <div class="fight-label-wrap">
+        <span class="fight-label">Main Card</span>
+        <span class="fight-weight">Bantamweight · 3 Rounds</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <span style="font-family:'Barlow Condensed';font-weight:700;font-size:12px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Prospect Battle</span>
+        <div class="fight-toggle" id="toggle-f4">▼</div>
+      </div>
+    </div>
+    <div class="fighter-matchup">
+      <div class="fighter-a">
+        <div class="fighter-name">Ethyn Ewing</div>
+        <div class="fighter-record">9 - 2</div>
+        <div class="fighter-meta">🇺🇸 USA · Age ~24 · Unranked</div>
+        <span class="trend-chip trend-up">↑ Shocked Wellmaker on UFC debut</span>
+        <div class="power-bar-wrap" style="margin-top:8px">
+          <div class="power-label">Power Level: 72</div>
+          <div class="power-bar"><div class="power-fill" style="width:72%"></div></div>
+        </div>
+      </div>
+      <div class="vs-box">
+        <div class="vs-text">VS</div>
+        <div class="odds-wrap">
+          <div class="odd-chip fav">-135</div>
+          <div style="font-size:10px;color:var(--muted);margin:2px 0">ODDS</div>
+          <div class="odd-chip dog">+115</div>
+        </div>
+      </div>
+      <div class="fighter-b">
+        <div class="fighter-name">Rafael Estevam</div>
+        <div class="fighter-record">14 - 4</div>
+        <div class="fighter-meta">🇧🇷 Brazil · 3-0 UFC (FW) · Moving to BW</div>
+        <span class="trend-chip trend-mixed">↗ 3-0 UFC but moving up in weight</span>
+        <div class="power-bar-wrap" style="margin-top:8px">
+          <div class="power-label">Power Level: 68</div>
+          <div class="power-bar"><div class="power-fill" style="width:68%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTABLE WINS STRIP F4 -->
+    <div class="notable-wins-strip">
+      <div class="wins-side a">
+        <div class="wins-label a">🏆 Notable Wins — Ewing</div>
+        <div class="wins-list">
+          <span class="win-chip a">Malcolm Wellmaker <span class="method">DEC · UFC Debut S/N</span></span>
+          <span class="win-chip a" style="background:rgba(0,194,122,0.1);border-color:rgba(0,194,122,0.3);color:#a0ffd8">9-Win Streak <span class="method">Active</span></span>
+        </div>
+      </div>
+      <div class="wins-divider"><span class="wins-divider-label">Notable Wins</span></div>
+      <div class="wins-side b">
+        <div class="wins-label b">🏆 Notable Wins — Estevam</div>
+        <div class="wins-list">
+          <span class="win-chip b">Charles Johnson <span class="method">DEC</span></span>
+          <span class="win-chip b">UFC FW Debut W <span class="method">Contender Series</span></span>
+          <span class="win-chip b" style="background:rgba(0,194,122,0.1);border-color:rgba(0,194,122,0.3);color:#a0ffd8">3-0 UFC Record <span class="method">FW → BW Move-Up</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ma-section" id="ma-f4">
+    <div class="ma-section-header">⚔ Martial Arts Skill Assessment</div>
+    <div class="ma-grid">
+      <div class="ma-fighter-col-a"><div class="ma-skill-cell a"><span class="ma-level-label lv4">EXPERT</span><div class="ma-dots"><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv3">ADVANCED</span><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv3">ADVANCED</span><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv3">ADVANCED</span><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv1">NOVICE</span><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv0">UNTRAINED</span><div class="ma-dots"><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div></div>
+      <div class="ma-discipline-col"><div class="ma-discipline-cell">Boxing</div><div class="ma-discipline-cell">Grappling</div><div class="ma-discipline-cell">BJJ</div><div class="ma-discipline-cell">Muay Thai</div><div class="ma-discipline-cell">Karate</div><div class="ma-discipline-cell">Kung Fu</div></div>
+      <div class="ma-fighter-col-b"><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv3">ADVANCED</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv4">EXPERT</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv3">ADVANCED</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv3">ADVANCED</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">NOVICE</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv0">UNTRAINED</span></div></div>
+    </div>
+  </div>
+    <div class="fight-details" id="details-f4">
+      <div class="analysis-grid">
+        <div class="analysis-panel">
+          <div class="panel-title">Key Advantages</div>
+          <div style="margin-bottom:14px">
+            <div style="font-size:11px;color:#6ab4ff;letter-spacing:1px;text-transform:uppercase;font-weight:700;margin-bottom:8px">🔵 Ewing</div>
+            <div class="advantage-item"><span class="adv-icon adv-a">▸</span>Natural bantamweight — no weight adjustment needed</div>
+            <div class="advantage-item"><span class="adv-icon adv-a">▸</span>Won UFC debut on short notice vs undefeated prospect</div>
+            <div class="advantage-item"><span class="adv-icon adv-a">▸</span>Gritty, well-rounded, hard to finish</div>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#ff6b6b;letter-spacing:1px;text-transform:uppercase;font-weight:700;margin-bottom:8px">🔴 Estevam</div>
+            <div class="advantage-item"><span class="adv-icon adv-b">▸</span>3-0 perfect UFC record at flyweight</div>
+            <div class="advantage-item"><span class="adv-icon adv-b">▸</span>Sticky wrestling — excellent takedown and control time</div>
+            <div class="advantage-item"><span class="adv-icon adv-b">▸</span>Nova Uniao camp — elite defensive wrestling</div>
+          </div>
+        </div>
+        <div class="analysis-panel">
+          <div class="panel-title">Fight Breakdown</div>
+          <div class="breakdown-text">
+            <p style="margin-bottom:8px">This is the most intriguing fight on the card. Ewing's short-notice UFC debut performance was one of the better debuts in recent memory — dominating Malcolm Wellmaker convincingly.</p>
+            <p style="margin-bottom:8px">Estevam is undefeated in UFC but moves up from flyweight, where weight cuts may have limited his performance. At bantamweight, he should be bigger and stronger.</p>
+            <p>Key question: Can Ewing handle Estevam's wrestling? If so, this could be a striking showcase. If not, Estevam grinds out rounds.</p>
+          </div>
+        </div>
+        <div class="analysis-panel">
+          <div class="panel-title">Betting Context</div>
+          <div class="breakdown-text">
+            <div style="margin-bottom:10px">One of the more genuinely competitive fights on the card. Ewing's debut dominance was elite, but Estevam's 3-0 UFC record on a controlled weight cut to bantamweight complicates things.</div>
+            <div>Real value may be in method props — Estevam by decision or Ewing by finish at good odds.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="prediction-wrap">
+        <div class="pred-fighter">
+          <div class="pred-name">Ewing</div>
+          <div class="pred-prob-bar" style="height:28px;background:var(--border);border-radius:3px;overflow:hidden;position:relative;margin-top:4px">
+            <div class="pred-fill-a" style="width:54%;background:linear-gradient(90deg,#0a7fff,rgba(10,127,255,0.4))">54%</div>
+          </div>
+          <div class="pred-method">Via: <span>Decision or Finish</span></div>
+        </div>
+        <div style="text-align:center;padding-top:4px">
+          <div class="winner-badge" style="margin-top:8px;display:flex;justify-content:center">✓ Ewing (lean)</div>
+          <div style="font-family:'Barlow Condensed';font-weight:900;font-size:18px;color:var(--gold);letter-spacing:1px;margin-top:10px">Decision</div>
+        </div>
+        <div class="pred-fighter" style="align-items:flex-end">
+          <div class="pred-name">Estevam</div>
+          <div class="pred-prob-bar" style="height:28px;background:var(--border);border-radius:3px;overflow:hidden;position:relative;margin-top:4px;width:100%">
+            <div class="pred-fill-b" style="width:46%;right:0;left:auto;background:linear-gradient(90deg,rgba(232,0,42,0.4),#e8002a)">46%</div>
+          </div>
+          <div class="pred-method" style="text-align:right">Via: <span>Wrestling/Decision</span></div>
+        </div>
+      </div>
+
+      <div class="bet-conf-grid">
+        <div class="bet-panel">
+          <div class="panel-title">Betting Edge</div>
+          <div class="bet-row"><span class="bet-key">Lean</span><span class="bet-val">Ewing ML (-135) — natural BW with impressive debut</span></div>
+          <div class="bet-row"><span class="bet-key">Value</span><span class="bet-val value">Estevam ML (+115) — moving up weight is an X-factor in his favor</span></div>
+          <div class="bet-row"><span class="bet-key">Prop</span><span class="bet-val">Fight goes to decision is likely given both styles</span></div>
+        </div>
+        <div class="conf-panel">
+          <div class="panel-title">Confidence Rating</div>
+          <div class="conf-badge LOW">LOW</div>
+          <div class="conf-reason">Too close to call with conviction. Both are legitimate prospects with real wins. Ewing's natural weight is an edge, but Estevam's wrestling and UFC experience could be decisive. This is genuinely a coin-flip with slight lean to Ewing.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FIGHT 5: McMILLEN vs ZECCHINI ==================== -->
+  <div class="fight-card">
+    <div class="fight-header" onclick="toggleFight('f5')">
+      <div class="fight-label-wrap">
+        <span class="fight-label">Main Card</span>
+        <span class="fight-weight">Featherweight · 3 Rounds</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <span style="font-family:'Barlow Condensed';font-weight:700;font-size:12px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Striker Showcase</span>
+        <div class="fight-toggle" id="toggle-f5">▼</div>
+      </div>
+    </div>
+    <div class="fighter-matchup">
+      <div class="fighter-a">
+        <div class="fighter-name">Tommy McMillen</div>
+        <div class="fighter-nickname">"Tommy Gun"</div>
+        <div class="fighter-meta">🇺🇸 USA · Young Prospect · High KO rate</div>
+        <span class="trend-chip trend-up">↑ UFC Prospect on Rise</span>
+        <div class="power-bar-wrap" style="margin-top:8px">
+          <div class="power-label">Power Level: 68</div>
+          <div class="power-bar"><div class="power-fill" style="width:68%"></div></div>
+        </div>
+      </div>
+      <div class="vs-box">
+        <div class="vs-text">VS</div>
+        <div class="odds-wrap">
+          <div class="odd-chip fav">FAV</div>
+          <div style="font-size:10px;color:var(--muted);margin:2px 0">ODDS</div>
+          <div class="odd-chip dog">DOG</div>
+        </div>
+      </div>
+      <div class="fighter-b">
+        <div class="fighter-name">Manolo Zecchini</div>
+        <div class="fighter-meta">🇮🇹 Italy · Inactive ~2 years · 1 UFC fight</div>
+        <span class="trend-chip trend-down">↓ One-sided UFC loss, long layoff</span>
+        <div class="power-bar-wrap" style="margin-top:8px">
+          <div class="power-label">Power Level: 58</div>
+          <div class="power-bar"><div class="power-fill" style="width:58%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTABLE WINS STRIP F5 -->
+    <div class="notable-wins-strip">
+      <div class="wins-side a">
+        <div class="wins-label a">🏆 Notable Wins — McMillen</div>
+        <div class="wins-list">
+          <span class="win-chip a">UFC Prospect <span class="method">Multiple Finishes</span></span>
+          <span class="win-chip a">High KO Rate <span class="method">Contender Series Background</span></span>
+        </div>
+      </div>
+      <div class="wins-divider"><span class="wins-divider-label">Notable Wins</span></div>
+      <div class="wins-side b">
+        <div class="wins-label b">🏆 Notable Wins — Zecchini</div>
+        <div class="wins-list">
+          <span class="win-chip b">Regional Circuit <span class="method">Multiple KOs</span></span>
+          <span class="win-chip b" style="background:rgba(255,107,53,0.1);border-color:rgba(255,107,53,0.3);color:#ffccaa">1 UFC Fight <span class="method">Lost one-sidedly, ~2yr layoff</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ma-section" id="ma-f5">
+    <div class="ma-section-header">⚔ Martial Arts Skill Assessment</div>
+    <div class="ma-grid">
+      <div class="ma-fighter-col-a"><div class="ma-skill-cell a"><span class="ma-level-label lv4">EXPERT</span><div class="ma-dots"><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv1">BEGINNER</span><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv1">BEGINNER</span><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv3">ADVANCED</span><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv1">NOVICE</span><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv0">UNTRAINED</span><div class="ma-dots"><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div></div>
+      <div class="ma-discipline-col"><div class="ma-discipline-cell">Boxing</div><div class="ma-discipline-cell">Grappling</div><div class="ma-discipline-cell">BJJ</div><div class="ma-discipline-cell">Muay Thai</div><div class="ma-discipline-cell">Karate</div><div class="ma-discipline-cell">Kung Fu</div></div>
+      <div class="ma-fighter-col-b"><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv3">ADVANCED</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">BEGINNER</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">BEGINNER</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv3">ADVANCED</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">NOVICE</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv0">UNTRAINED</span></div></div>
+    </div>
+  </div>
+    <div class="fight-details" id="details-f5">
+      <div class="analysis-grid">
+        <div class="analysis-panel">
+          <div class="panel-title">Key Advantages</div>
+          <div style="margin-bottom:14px">
+            <div style="font-size:11px;color:#6ab4ff;letter-spacing:1px;text-transform:uppercase;font-weight:700;margin-bottom:8px">🔵 McMillen</div>
+            <div class="advantage-item"><span class="adv-icon adv-a">▸</span>Active and momentum-driven UFC prospect</div>
+            <div class="advantage-item"><span class="adv-icon adv-a">▸</span>Striking style described as O'Malley-esque — flashy and effective</div>
+            <div class="advantage-item"><span class="adv-icon adv-a">▸</span>Expected to be more refined and polished</div>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#ff6b6b;letter-spacing:1px;text-transform:uppercase;font-weight:700;margin-bottom:8px">🔴 Zecchini</div>
+            <div class="advantage-item"><span class="adv-icon adv-b">▸</span>Legitimate punching power — dangerous at range</div>
+            <div class="advantage-item"><span class="adv-icon adv-b">▸</span>If McMillen's defense lapses, Zecchini can end it</div>
+          </div>
+        </div>
+        <div class="analysis-panel">
+          <div class="panel-title">Fight Breakdown</div>
+          <div class="breakdown-text">
+            <p style="margin-bottom:8px">McMillen is viewed as a setup win for the UFC — a fight to build confidence and showcase his offensive game. The UFC essentially booked this expecting McMillen to win comfortably.</p>
+            <p>However, Zecchini's power is the wild card. If McMillen gets reckless (as young strikers tend to), Zecchini can land something big. His defense is porous, but one punch can erase all of that.</p>
+          </div>
+        </div>
+        <div class="analysis-panel">
+          <div class="panel-title">Betting Context</div>
+          <div class="breakdown-text">
+            <div style="margin-bottom:10px">McMillen is the clear favorite, but value hunters look at Zecchini — particularly in a fight where the setup could make McMillen overconfident and reckless.</div>
+            <div>Both fighters lack defensive polish, making a finish more likely than not.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="prediction-wrap">
+        <div class="pred-fighter">
+          <div class="pred-name">McMillen</div>
+          <div class="pred-prob-bar" style="height:28px;background:var(--border);border-radius:3px;overflow:hidden;position:relative;margin-top:4px">
+            <div class="pred-fill-a" style="width:68%;background:linear-gradient(90deg,#0a7fff,rgba(10,127,255,0.4))">68%</div>
+          </div>
+          <div class="pred-method">Via: <span>KO/TKO Finish</span></div>
+        </div>
+        <div style="text-align:center;padding-top:4px">
+          <div class="winner-badge" style="margin-top:8px;display:flex;justify-content:center">✓ McMillen</div>
+          <div style="font-family:'Barlow Condensed';font-weight:900;font-size:18px;color:var(--gold);letter-spacing:1px;margin-top:10px">KO/TKO</div>
+        </div>
+        <div class="pred-fighter" style="align-items:flex-end">
+          <div class="pred-name">Zecchini</div>
+          <div class="pred-prob-bar" style="height:28px;background:var(--border);border-radius:3px;overflow:hidden;position:relative;margin-top:4px;width:100%">
+            <div class="pred-fill-b" style="width:32%;right:0;left:auto;background:linear-gradient(90deg,rgba(232,0,42,0.4),#e8002a)">32%</div>
+          </div>
+          <div class="pred-method" style="text-align:right">Via: <span>Counter KO (live dog)</span></div>
+        </div>
+      </div>
+
+      <div class="bet-conf-grid">
+        <div class="bet-panel">
+          <div class="panel-title">Betting Edge</div>
+          <div class="bet-row"><span class="bet-key">Lean</span><span class="bet-val">McMillen ML — home court advantage as UFC darling</span></div>
+          <div class="bet-row"><span class="bet-key">Value</span><span class="bet-val value">Zecchini ML (if plus odds) — power is the great equalizer</span></div>
+          <div class="bet-row"><span class="bet-key">Prop</span><span class="bet-val">Fight ends inside distance — both fighters have defensive holes</span></div>
+        </div>
+        <div class="conf-panel">
+          <div class="panel-title">Confidence Rating</div>
+          <div class="conf-badge MEDIUM">MEDIUM</div>
+          <div class="conf-reason">McMillen is the clear pick, but Zecchini's power and McMillen's defensive tendencies create real finish upside for the underdog. This is a fun fight with genuine entertainment value even if the outcome seems predetermined.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRELIMS TAB -->
+<div class="content hidden" id="tab-prelims">
+
+  <div class="section-label">Preliminary Card · 8 Active Bouts</div>
+
+  <!-- Helper function — prelim fights rendered more compactly -->
+
+  <!-- FIGHT P1: VANNATA vs FLOWERS -->
+  <div class="fight-card prelim-card">
+    <div class="fight-header" onclick="toggleFight('p1')">
+      <div class="fight-label-wrap">
+        <span class="fight-label">Prelim</span>
+        <span class="fight-weight">Lightweight · 3 Rounds</span>
+      </div>
+      <div class="fight-toggle" id="toggle-p1">▼</div>
+    </div>
+    <div class="fighter-matchup">
+      <div class="fighter-a">
+        <div class="fighter-name">Landon Vannata</div>
+        <div class="fighter-nickname">"Groovy"</div>
+        <div class="fighter-meta">🇺🇸 USA · Veteran · High entertainment value</div>
+        <span class="trend-chip trend-mixed">↗ UFC Veteran Return</span>
+      </div>
+      <div class="vs-box"><div class="vs-text">VS</div></div>
+      <div class="fighter-b">
+        <div class="fighter-name">Darrius Flowers</div>
+        <div class="fighter-meta">🇺🇸 USA · Newcomer</div>
+        <span class="trend-chip trend-up">↑ UFC Newcomer</span>
+      </div>
+    </div>
+    <!-- NOTABLE WINS STRIP P1 -->
+    <div class="notable-wins-strip">
+      <div class="wins-side a">
+        <div class="wins-label a">🏆 Notable Wins — Vannata</div>
+        <div class="wins-list">
+          <span class="win-chip a">Alan Jouban <span class="method">KO</span></span>
+          <span class="win-chip a">Marcin Held <span class="method">SUB</span></span>
+          <span class="win-chip a">Steven Ray <span class="method">KO</span></span>
+          <span class="win-chip a">Long UFC Career <span class="method">10+ Bouts</span></span>
+        </div>
+      </div>
+      <div class="wins-divider"><span class="wins-divider-label">Notable Wins</span></div>
+      <div class="wins-side b">
+        <div class="wins-label b">🏆 Notable Wins — Flowers</div>
+        <div class="wins-list">
+          <span class="win-chip b">UFC Newcomer <span class="method">Regional Wins</span></span>
+        </div>
+      </div>
+    </div>
+    <div class="ma-section" id="ma-p1">
+    <div class="ma-section-header">⚔ Martial Arts Skill Assessment</div>
+    <div class="ma-grid">
+      <div class="ma-fighter-col-a"><div class="ma-skill-cell a"><span class="ma-level-label lv4">EXPERT</span><div class="ma-dots"><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv3">ADVANCED</span><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv3">ADVANCED</span><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv3">ADVANCED</span><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv1">NOVICE</span><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv0">UNTRAINED</span><div class="ma-dots"><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div></div>
+      <div class="ma-discipline-col"><div class="ma-discipline-cell">Boxing</div><div class="ma-discipline-cell">Grappling</div><div class="ma-discipline-cell">BJJ</div><div class="ma-discipline-cell">Muay Thai</div><div class="ma-discipline-cell">Karate</div><div class="ma-discipline-cell">Kung Fu</div></div>
+      <div class="ma-fighter-col-b"><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">BEGINNER</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">BEGINNER</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">BEGINNER</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">BEGINNER</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">NOVICE</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv0">UNTRAINED</span></div></div>
+    </div>
+  </div>
+    <div class="fight-details" id="details-p1">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;border-bottom:1px solid var(--border)">
+        <div class="analysis-panel">
+          <div class="panel-title">Analysis</div>
+          <div class="breakdown-text">Vannata is a longtime UFC entertainer known for wild exchanges and exciting bouts. He returns against Flowers, a relative newcomer. Lando's experience and tendency for action fights makes this an entertaining prelim bout. Vannata should win via his striking experience edge, but a wild exchange could go either way — that's just Lando's style.</div>
+        </div>
+        <div class="bet-panel">
+          <div class="panel-title">Prediction & Betting</div>
+          <div class="bet-row"><span class="bet-key">Pick</span><span class="bet-val value">Vannata — veteran edge and experience</span></div>
+          <div class="bet-row"><span class="bet-key">Method</span><span class="bet-val">Decision or late KO</span></div>
+          <div class="bet-row"><span class="bet-key">Prop</span><span class="bet-val value">Fight of the Night bonus candidate — both may open up</span></div>
+          <div style="margin-top:12px"><span class="conf-badge MEDIUM" style="font-size:14px">MEDIUM</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIGHT P2: PAT vs PETERSEN -->
+  <div class="fight-card prelim-card">
+    <div class="fight-header" onclick="toggleFight('p2')">
+      <div class="fight-label-wrap">
+        <span class="fight-label">Prelim</span>
+        <span class="fight-weight">Light Heavyweight · 3 Rounds</span>
+      </div>
+      <div class="fight-toggle" id="toggle-p2">▼</div>
+    </div>
+    <div class="fighter-matchup">
+      <div class="fighter-a">
+        <div class="fighter-name">Guilherme Pat</div>
+        <div class="fighter-meta">🇧🇷 Brazil · Age 31 · Limited UFC history</div>
+        <span class="trend-chip trend-mixed">Limited upside shown</span>
+      </div>
+      <div class="vs-box"><div class="vs-text">VS</div></div>
+      <div class="fighter-b">
+        <div class="fighter-name">Thomas Petersen</div>
+        <div class="fighter-meta">🇩🇰 Denmark · Well-rounded</div>
+        <span class="trend-chip trend-up">↑ Wrestling edge</span>
+      </div>
+    </div>
+    <!-- NOTABLE WINS STRIP P2 -->
+    <div class="notable-wins-strip">
+      <div class="wins-side a">
+        <div class="wins-label a">🏆 Notable Wins — Pat</div>
+        <div class="wins-list">
+          <span class="win-chip a">Regional Circuit <span class="method">Clinch-Based Wins</span></span>
+        </div>
+      </div>
+      <div class="wins-divider"><span class="wins-divider-label">Notable Wins</span></div>
+      <div class="wins-side b">
+        <div class="wins-label b">🏆 Notable Wins — Petersen</div>
+        <div class="wins-list">
+          <span class="win-chip b">European Circuit <span class="method">Wrestling-Based</span></span>
+          <span class="win-chip b">Well-Rounded Record <span class="method">Multiple Methods</span></span>
+        </div>
+      </div>
+    </div>
+    <div class="ma-section" id="ma-p2">
+    <div class="ma-section-header">⚔ Martial Arts Skill Assessment</div>
+    <div class="ma-grid">
+      <div class="ma-fighter-col-a"><div class="ma-skill-cell a"><span class="ma-level-label lv1">BEGINNER</span><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv3">ADVANCED</span><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv1">BEGINNER</span><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv1">BEGINNER</span><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv1">NOVICE</span><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv0">UNTRAINED</span><div class="ma-dots"><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div></div>
+      <div class="ma-discipline-col"><div class="ma-discipline-cell">Boxing</div><div class="ma-discipline-cell">Grappling</div><div class="ma-discipline-cell">BJJ</div><div class="ma-discipline-cell">Muay Thai</div><div class="ma-discipline-cell">Karate</div><div class="ma-discipline-cell">Kung Fu</div></div>
+      <div class="ma-fighter-col-b"><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv3">ADVANCED</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv3">ADVANCED</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">BEGINNER</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv3">ADVANCED</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">NOVICE</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv0">UNTRAINED</span></div></div>
+    </div>
+  </div>
+    <div class="fight-details" id="details-p2">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;border-bottom:1px solid var(--border)">
+        <div class="analysis-panel">
+          <div class="panel-title">Analysis</div>
+          <div class="breakdown-text">Pat relies heavily on clinch and limited athleticism, showing little upside in his UFC debut. Petersen is more well-rounded with a wrestling edge. This is expected to be a slow, low-damage fight that likely goes the distance. Petersen is the smarter pick with his more complete game. Best play: fight goes the distance prop.</div>
+        </div>
+        <div class="bet-panel">
+          <div class="panel-title">Prediction & Betting</div>
+          <div class="bet-row"><span class="bet-key">Pick</span><span class="bet-val value">Petersen — wrestling base and well-rounded game</span></div>
+          <div class="bet-row"><span class="bet-key">Method</span><span class="bet-val">Decision (likely slow fight)</span></div>
+          <div class="bet-row"><span class="bet-key">Best Prop</span><span class="bet-val value">Fight goes to decision</span></div>
+          <div style="margin-top:12px"><span class="conf-badge MEDIUM" style="font-size:14px">MEDIUM</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIGHT P3: DELANO vs RUCHALA -->
+  <div class="fight-card prelim-card">
+    <div class="fight-header" onclick="toggleFight('p3')">
+      <div class="fight-label-wrap">
+        <span class="fight-label">Prelim</span>
+        <span class="fight-weight">Featherweight · 3 Rounds</span>
+      </div>
+      <div class="fight-toggle" id="toggle-p3">▼</div>
+    </div>
+    <div class="fighter-matchup">
+      <div class="fighter-a">
+        <div class="fighter-name">Jose Delano</div>
+        <div class="fighter-meta">🇵🇷 Puerto Rico · Contender Series vet</div>
+        <span class="trend-chip trend-up">↑ Strong cardio & movement</span>
+      </div>
+      <div class="vs-box"><div class="vs-text">VS</div></div>
+      <div class="fighter-b">
+        <div class="fighter-name">Robert Ruchala</div>
+        <div class="fighter-meta">🇵🇱 Poland · UFC debut unimpressive</div>
+        <span class="trend-chip trend-down">↓ Slow, defensively vulnerable debut</span>
+      </div>
+    </div>
+    <!-- NOTABLE WINS STRIP P3 -->
+    <div class="notable-wins-strip">
+      <div class="wins-side a">
+        <div class="wins-label a">🏆 Notable Wins — Delano</div>
+        <div class="wins-list">
+          <span class="win-chip a">Contender Series Win <span class="method">UFC Contract</span></span>
+          <span class="win-chip a">Strong Regional Run <span class="method">Cardio Fighter</span></span>
+        </div>
+      </div>
+      <div class="wins-divider"><span class="wins-divider-label">Notable Wins</span></div>
+      <div class="wins-side b">
+        <div class="wins-label b">🏆 Notable Wins — Ruchala</div>
+        <div class="wins-list">
+          <span class="win-chip b">Polish Regional Circuit <span class="method">Power KOs</span></span>
+          <span class="win-chip b" style="background:rgba(255,107,53,0.1);border-color:rgba(255,107,53,0.3);color:#ffccaa">UFC Debut <span class="method">Unimpressive Loss</span></span>
+        </div>
+      </div>
+    </div>
+    <div class="ma-section" id="ma-p3">
+    <div class="ma-section-header">⚔ Martial Arts Skill Assessment</div>
+    <div class="ma-grid">
+      <div class="ma-fighter-col-a"><div class="ma-skill-cell a"><span class="ma-level-label lv3">ADVANCED</span><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv3">ADVANCED</span><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv1">BEGINNER</span><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv3">ADVANCED</span><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv1">NOVICE</span><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv0">UNTRAINED</span><div class="ma-dots"><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div></div>
+      <div class="ma-discipline-col"><div class="ma-discipline-cell">Boxing</div><div class="ma-discipline-cell">Grappling</div><div class="ma-discipline-cell">BJJ</div><div class="ma-discipline-cell">Muay Thai</div><div class="ma-discipline-cell">Karate</div><div class="ma-discipline-cell">Kung Fu</div></div>
+      <div class="ma-fighter-col-b"><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv3">ADVANCED</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">BEGINNER</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">BEGINNER</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">BEGINNER</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">NOVICE</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv0">UNTRAINED</span></div></div>
+    </div>
+  </div>
+    <div class="fight-details" id="details-p3">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;border-bottom:1px solid var(--border)">
+        <div class="analysis-panel">
+          <div class="panel-title">Analysis</div>
+          <div class="breakdown-text">Delano brings solid cardio, movement, and forward pressure — elements that translate well against Ruchala, whose debut showed slow footwork and defensive vulnerability. Delano's efficiency on the feet and pressure game should carry the fight. Ruchala's best shot is if he can slow Delano down with power shots.</div>
+        </div>
+        <div class="bet-panel">
+          <div class="panel-title">Prediction & Betting</div>
+          <div class="bet-row"><span class="bet-key">Pick</span><span class="bet-val value">Delano — better all-around game vs defensively flawed opponent</span></div>
+          <div class="bet-row"><span class="bet-key">Method</span><span class="bet-val">Decision or late stoppage</span></div>
+          <div class="bet-row"><span class="bet-key">Note</span><span class="bet-val caution">Ruchala's power is the only threat — don't completely fade him</span></div>
+          <div style="margin-top:12px"><span class="conf-badge MEDIUM" style="font-size:14px">MEDIUM</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIGHT P4: COSTA vs NICOLL -->
+  <div class="fight-card prelim-card">
+    <div class="fight-header" onclick="toggleFight('p4')">
+      <div class="fight-label-wrap">
+        <span class="fight-label">Prelim</span>
+        <span class="fight-weight">Flyweight · 3 Rounds</span>
+      </div>
+      <div class="fight-toggle" id="toggle-p4">▼</div>
+    </div>
+    <div class="fighter-matchup">
+      <div class="fighter-a">
+        <div class="fighter-name">Alessandro Costa</div>
+        <div class="fighter-meta">🇧🇷 Brazil · Well-rounded, solid competition history</div>
+        <span class="trend-chip trend-up">↑ Competitive losses, not blown out</span>
+      </div>
+      <div class="vs-box"><div class="vs-text">VS</div></div>
+      <div class="fighter-b">
+        <div class="fighter-name">Stewart Nicoll</div>
+        <div class="fighter-meta">🏴󠁧󠁢󠁳󠁣󠁴󠁿 Scotland · Struggling at UFC level</div>
+        <span class="trend-chip trend-down">↓ Poor striking & grappling at UFC level</span>
+      </div>
+    </div>
+    <!-- NOTABLE WINS STRIP P4 -->
+    <div class="notable-wins-strip">
+      <div class="wins-side a">
+        <div class="wins-label a">🏆 Notable Wins — Costa</div>
+        <div class="wins-list">
+          <span class="win-chip a">Competitive vs Strong Opposition <span class="method">Not Blown Out</span></span>
+          <span class="win-chip a">Well-Rounded Game <span class="method">Multiple Methods</span></span>
+        </div>
+      </div>
+      <div class="wins-divider"><span class="wins-divider-label">Notable Wins</span></div>
+      <div class="wins-side b">
+        <div class="wins-label b">🏆 Notable Wins — Nicoll</div>
+        <div class="wins-list">
+          <span class="win-chip b" style="background:rgba(255,107,53,0.1);border-color:rgba(255,107,53,0.3);color:#ffccaa">Limited UFC wins <span class="method">Poor Performance at Level</span></span>
+        </div>
+      </div>
+    </div>
+    <div class="ma-section" id="ma-p4">
+    <div class="ma-section-header">⚔ Martial Arts Skill Assessment</div>
+    <div class="ma-grid">
+      <div class="ma-fighter-col-a"><div class="ma-skill-cell a"><span class="ma-level-label lv3">ADVANCED</span><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv3">ADVANCED</span><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv3">ADVANCED</span><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv3">ADVANCED</span><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv1">NOVICE</span><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv0">UNTRAINED</span><div class="ma-dots"><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div></div>
+      <div class="ma-discipline-col"><div class="ma-discipline-cell">Boxing</div><div class="ma-discipline-cell">Grappling</div><div class="ma-discipline-cell">BJJ</div><div class="ma-discipline-cell">Muay Thai</div><div class="ma-discipline-cell">Karate</div><div class="ma-discipline-cell">Kung Fu</div></div>
+      <div class="ma-fighter-col-b"><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">BEGINNER</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">BEGINNER</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">BEGINNER</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">BEGINNER</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">NOVICE</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv0">UNTRAINED</span></div></div>
+    </div>
+  </div>
+    <div class="fight-details" id="details-p4">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;border-bottom:1px solid var(--border)">
+        <div class="analysis-panel">
+          <div class="panel-title">Analysis</div>
+          <div class="breakdown-text">Costa has been competitive against strong opposition and brings a well-rounded game. Nicoll has looked like a poor fit at UFC level, struggling with both striking and grappling. This is one of the cleaner picks on the prelim card — Costa should dominate across all phases and should be a strong favorite here.</div>
+        </div>
+        <div class="bet-panel">
+          <div class="panel-title">Prediction & Betting</div>
+          <div class="bet-row"><span class="bet-key">Pick</span><span class="bet-val value">Costa — dominant across all metrics vs UFC-level struggler</span></div>
+          <div class="bet-row"><span class="bet-key">Method</span><span class="bet-val">Decision or stoppage mid-fight</span></div>
+          <div class="bet-row"><span class="bet-key">Confidence</span><span class="bet-val value">High on outcome; bet accordingly on the ML</span></div>
+          <div style="margin-top:12px"><span class="conf-badge HIGH" style="font-size:14px">HIGH</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIGHT P5: PEREIRA vs COWAN -->
+  <div class="fight-card prelim-card">
+    <div class="fight-header" onclick="toggleFight('p5')">
+      <div class="fight-label-wrap">
+        <span class="fight-label">Prelim</span>
+        <span class="fight-weight">Women's Bantamweight · 3 Rounds</span>
+      </div>
+      <div class="fight-toggle" id="toggle-p5">▼</div>
+    </div>
+    <div class="fighter-matchup">
+      <div class="fighter-a">
+        <div class="fighter-name">Alice Pereira</div>
+        <div class="fighter-meta">🇧🇷 Brazil · Limited upside shown</div>
+        <span class="trend-chip trend-down">No clear standout strengths</span>
+      </div>
+      <div class="vs-box"><div class="vs-text">VS</div></div>
+      <div class="fighter-b">
+        <div class="fighter-name">Hailey Cowan</div>
+        <div class="fighter-meta">🇺🇸 USA · Striking & clinch ability</div>
+        <span class="trend-chip trend-mixed">Must-win situation for UFC future</span>
+      </div>
+    </div>
+    <!-- NOTABLE WINS STRIP P5 -->
+    <div class="notable-wins-strip">
+      <div class="wins-side a">
+        <div class="wins-label a">🏆 Notable Wins — Pereira</div>
+        <div class="wins-list">
+          <span class="win-chip a" style="background:rgba(255,107,53,0.1);border-color:rgba(255,107,53,0.3);color:#ffccaa">No standout wins <span class="method">Limited toolkit</span></span>
+        </div>
+      </div>
+      <div class="wins-divider"><span class="wins-divider-label">Notable Wins</span></div>
+      <div class="wins-side b">
+        <div class="wins-label b">🏆 Notable Wins — Cowan</div>
+        <div class="wins-list">
+          <span class="win-chip b">UFC BW Wins <span class="method">Striking/Clinch</span></span>
+          <span class="win-chip b">Must-Win Situation <span class="method">UFC Future at Stake</span></span>
+        </div>
+      </div>
+    </div>
+    <div class="ma-section" id="ma-p5">
+    <div class="ma-section-header">⚔ Martial Arts Skill Assessment</div>
+    <div class="ma-grid">
+      <div class="ma-fighter-col-a"><div class="ma-skill-cell a"><span class="ma-level-label lv1">BEGINNER</span><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv1">BEGINNER</span><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv1">BEGINNER</span><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv1">BEGINNER</span><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv1">NOVICE</span><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv0">UNTRAINED</span><div class="ma-dots"><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div></div>
+      <div class="ma-discipline-col"><div class="ma-discipline-cell">Boxing</div><div class="ma-discipline-cell">Grappling</div><div class="ma-discipline-cell">BJJ</div><div class="ma-discipline-cell">Muay Thai</div><div class="ma-discipline-cell">Karate</div><div class="ma-discipline-cell">Kung Fu</div></div>
+      <div class="ma-fighter-col-b"><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv3">ADVANCED</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">BEGINNER</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">BEGINNER</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv3">ADVANCED</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">NOVICE</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv0">UNTRAINED</span></div></div>
+    </div>
+  </div>
+    <div class="fight-details" id="details-p5">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;border-bottom:1px solid var(--border)">
+        <div class="analysis-panel">
+          <div class="panel-title">Analysis</div>
+          <div class="breakdown-text">Neither fighter inspires confidence at UFC level. Pereira is very limited with no real standout strengths, while Cowan has struggled with injuries and inactivity but possesses some striking and clinch ability. This fight feels like a bottom-of-card UFC roster spot battle. Cowan is the pick — her striking and clinch game give her a tangible edge over Pereira's limited toolkit.</div>
+        </div>
+        <div class="bet-panel">
+          <div class="panel-title">Prediction & Betting</div>
+          <div class="bet-row"><span class="bet-key">Pick</span><span class="bet-val">Cowan — slight striking & clinch advantage over limited Pereira</span></div>
+          <div class="bet-row"><span class="bet-key">Method</span><span class="bet-val">Decision (neither likely to finish)</span></div>
+          <div class="bet-row"><span class="bet-key">Caution</span><span class="bet-val caution">Skip if poor odds — too unpredictable to bet with confidence</span></div>
+          <div style="margin-top:12px"><span class="conf-badge LOW" style="font-size:14px">LOW</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIGHT P6: BEKOEV vs GORE -->
+  <div class="fight-card prelim-card">
+    <div class="fight-header" onclick="toggleFight('p6')">
+      <div class="fight-label-wrap">
+        <span class="fight-label">Prelim</span>
+        <span class="fight-weight">Middleweight · 3 Rounds</span>
+      </div>
+      <div class="fight-toggle" id="toggle-p6">▼</div>
+    </div>
+    <div class="fighter-matchup">
+      <div class="fighter-a">
+        <div class="fighter-name">Azamat Bekoev</div>
+        <div class="fighter-meta">🇷🇺 Russia · Significant KO power</div>
+        <span class="trend-chip trend-up">↑ Dangerous striker, improved form</span>
+      </div>
+      <div class="vs-box"><div class="vs-text">VS</div></div>
+      <div class="fighter-b">
+        <div class="fighter-name">Tresean Gore</div>
+        <div class="fighter-meta">🇺🇸 USA · Injury-plagued career</div>
+        <span class="trend-chip trend-down">↓ Limited striking, ineffective wrestling</span>
+      </div>
+    </div>
+    <!-- NOTABLE WINS STRIP P6 -->
+    <div class="notable-wins-strip">
+      <div class="wins-side a">
+        <div class="wins-label a">🏆 Notable Wins — Bekoev</div>
+        <div class="wins-list">
+          <span class="win-chip a">Raffael Cerqueira <span class="method">KO</span></span>
+          <span class="win-chip a">Multiple Stoppages <span class="method">Power Record</span></span>
+        </div>
+      </div>
+      <div class="wins-divider"><span class="wins-divider-label">Notable Wins</span></div>
+      <div class="wins-side b">
+        <div class="wins-label b">🏆 Notable Wins — Gore</div>
+        <div class="wins-list">
+          <span class="win-chip b">Regional MW Wins <span class="method">Wrestling-Reliant</span></span>
+          <span class="win-chip b" style="background:rgba(255,107,53,0.1);border-color:rgba(255,107,53,0.3);color:#ffccaa">Injury-Plagued Career <span class="method">Limited UFC Success</span></span>
+        </div>
+      </div>
+    </div>
+    <div class="ma-section" id="ma-p6">
+    <div class="ma-section-header">⚔ Martial Arts Skill Assessment</div>
+    <div class="ma-grid">
+      <div class="ma-fighter-col-a"><div class="ma-skill-cell a"><span class="ma-level-label lv4">EXPERT</span><div class="ma-dots"><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv3">ADVANCED</span><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv3">ADVANCED</span><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv4">EXPERT</span><div class="ma-dots"><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot filled-4"></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv1">NOVICE</span><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv0">UNTRAINED</span><div class="ma-dots"><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div></div>
+      <div class="ma-discipline-col"><div class="ma-discipline-cell">Boxing</div><div class="ma-discipline-cell">Grappling</div><div class="ma-discipline-cell">BJJ</div><div class="ma-discipline-cell">Muay Thai</div><div class="ma-discipline-cell">Karate</div><div class="ma-discipline-cell">Kung Fu</div></div>
+      <div class="ma-fighter-col-b"><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">BEGINNER</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">BEGINNER</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">BEGINNER</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">BEGINNER</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">NOVICE</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv0">UNTRAINED</span></div></div>
+    </div>
+  </div>
+    <div class="fight-details" id="details-p6">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;border-bottom:1px solid var(--border)">
+        <div class="analysis-panel">
+          <div class="panel-title">Analysis</div>
+          <div class="breakdown-text">Bekoev brings significant knockout power and an improving record. Gore relies on wrestling that doesn't land effectively and lacks striking ability. Bekoev should find his shot eventually — Gore offers little to deter big power punchers. Expect Bekoev to end this convincingly, likely via stoppage once he tags Gore clean.</div>
+        </div>
+        <div class="bet-panel">
+          <div class="panel-title">Prediction & Betting</div>
+          <div class="bet-row"><span class="bet-key">Pick</span><span class="bet-val value">Bekoev by KO — significant power vs limited chin</span></div>
+          <div class="bet-row"><span class="bet-key">Method</span><span class="bet-val">KO/TKO (preferred bet)</span></div>
+          <div class="bet-row"><span class="bet-key">Value</span><span class="bet-val value">Bekoev by KO prop at any plus-money odds</span></div>
+          <div style="margin-top:12px"><span class="conf-badge HIGH" style="font-size:14px">HIGH</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIGHT P7: BARBOSA vs GATTO -->
+  <div class="fight-card prelim-card">
+    <div class="fight-header" onclick="toggleFight('p7')">
+      <div class="fight-label-wrap">
+        <span class="fight-label">Prelim</span>
+        <span class="fight-weight">Women's Flyweight · 3 Rounds</span>
+      </div>
+      <div class="fight-toggle" id="toggle-p7">▼</div>
+    </div>
+    <div class="fighter-matchup">
+      <div class="fighter-a">
+        <div class="fighter-name">Dione Barbosa</div>
+        <div class="fighter-meta">🇧🇷 Brazil · Grinding style</div>
+        <span class="trend-chip trend-mixed">Grinder, volume issues</span>
+      </div>
+      <div class="vs-box"><div class="vs-text">VS</div></div>
+      <div class="fighter-b">
+        <div class="fighter-name">Melissa Gatto</div>
+        <div class="fighter-meta">🇦🇷 Argentina · Aggressive style</div>
+        <span class="trend-chip trend-up">↑ Strong opponents edge Barbosa</span>
+      </div>
+    </div>
+    <!-- NOTABLE WINS STRIP P7 -->
+    <div class="notable-wins-strip">
+      <div class="wins-side a">
+        <div class="wins-label a">🏆 Notable Wins — Barbosa</div>
+        <div class="wins-list">
+          <span class="win-chip a">FLW Division Wins <span class="method">Grinding Style</span></span>
+        </div>
+      </div>
+      <div class="wins-divider"><span class="wins-divider-label">Notable Wins</span></div>
+      <div class="wins-side b">
+        <div class="wins-label b">🏆 Notable Wins — Gatto</div>
+        <div class="wins-list">
+          <span class="win-chip b">Argentine Circuit <span class="method">Aggressive Style</span></span>
+          <span class="win-chip b">UFC FLW Wins <span class="method">Forward Pressure</span></span>
+        </div>
+      </div>
+    </div>
+    <div class="ma-section" id="ma-p7">
+    <div class="ma-section-header">⚔ Martial Arts Skill Assessment</div>
+    <div class="ma-grid">
+      <div class="ma-fighter-col-a"><div class="ma-skill-cell a"><span class="ma-level-label lv3">ADVANCED</span><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv3">ADVANCED</span><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv1">BEGINNER</span><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv3">ADVANCED</span><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv1">NOVICE</span><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv0">UNTRAINED</span><div class="ma-dots"><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div></div>
+      <div class="ma-discipline-col"><div class="ma-discipline-cell">Boxing</div><div class="ma-discipline-cell">Grappling</div><div class="ma-discipline-cell">BJJ</div><div class="ma-discipline-cell">Muay Thai</div><div class="ma-discipline-cell">Karate</div><div class="ma-discipline-cell">Kung Fu</div></div>
+      <div class="ma-fighter-col-b"><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv3">ADVANCED</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv3">ADVANCED</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv3">ADVANCED</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv3">ADVANCED</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">NOVICE</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv0">UNTRAINED</span></div></div>
+    </div>
+  </div>
+    <div class="fight-details" id="details-p7">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;border-bottom:1px solid var(--border)">
+        <div class="analysis-panel">
+          <div class="panel-title">Analysis</div>
+          <div class="breakdown-text">Barbosa is a grinder who struggles with volume and can be controlled by stronger opponents. Gatto brings aggression and a more dynamic attack. This should be a closer fight than some of the other prelim matchups. Gatto's forward pressure and activity could swing the judges' scorecards in a fight that may go the distance.</div>
+        </div>
+        <div class="bet-panel">
+          <div class="panel-title">Prediction & Betting</div>
+          <div class="bet-row"><span class="bet-key">Pick</span><span class="bet-val">Gatto (lean) — activity and aggression edge</span></div>
+          <div class="bet-row"><span class="bet-key">Method</span><span class="bet-val">Decision</span></div>
+          <div class="bet-row"><span class="bet-key">Note</span><span class="bet-val caution">Genuinely close — minimal betting edge either way</span></div>
+          <div style="margin-top:12px"><span class="conf-badge LOW" style="font-size:14px">LOW</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIGHT P8: KAMAKA vs HOPE -->
+  <div class="fight-card prelim-card">
+    <div class="fight-header" onclick="toggleFight('p8')">
+      <div class="fight-label-wrap">
+        <span class="fight-label">Prelim · Opener</span>
+        <span class="fight-weight">Lightweight · 3 Rounds</span>
+      </div>
+      <div class="fight-toggle" id="toggle-p8">▼</div>
+    </div>
+    <div class="fighter-matchup">
+      <div class="fighter-a">
+        <div class="fighter-name">Kai Kamaka III</div>
+        <div class="fighter-meta">🇺🇸 USA · UFC veteran</div>
+        <span class="trend-chip trend-mixed">↗ UFC Experience edge</span>
+      </div>
+      <div class="vs-box"><div class="vs-text">VS</div></div>
+      <div class="fighter-b">
+        <div class="fighter-name">Dakota Hope</div>
+        <div class="fighter-meta">🇺🇸 USA · Newcomer</div>
+        <span class="trend-chip trend-up">↑ Hungry newcomer</span>
+      </div>
+    </div>
+    <!-- NOTABLE WINS STRIP P8 -->
+    <div class="notable-wins-strip">
+      <div class="wins-side a">
+        <div class="wins-label a">🏆 Notable Wins — Kamaka III</div>
+        <div class="wins-list">
+          <span class="win-chip a">UFC Veteran <span class="method">10+ UFC Fights</span></span>
+          <span class="win-chip a">Multi-Opponent Wins <span class="method">Experience Edge</span></span>
+        </div>
+      </div>
+      <div class="wins-divider"><span class="wins-divider-label">Notable Wins</span></div>
+      <div class="wins-side b">
+        <div class="wins-label b">🏆 Notable Wins — Hope</div>
+        <div class="wins-list">
+          <span class="win-chip b">UFC Newcomer <span class="method">Regional Undefeated Run</span></span>
+        </div>
+      </div>
+    </div>
+    <div class="ma-section" id="ma-p8">
+    <div class="ma-section-header">⚔ Martial Arts Skill Assessment</div>
+    <div class="ma-grid">
+      <div class="ma-fighter-col-a"><div class="ma-skill-cell a"><span class="ma-level-label lv3">ADVANCED</span><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv3">ADVANCED</span><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv3">ADVANCED</span><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv3">ADVANCED</span><div class="ma-dots"><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot filled-3"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv1">NOVICE</span><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div><div class="ma-skill-cell a"><span class="ma-level-label lv0">UNTRAINED</span><div class="ma-dots"><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div></div></div>
+      <div class="ma-discipline-col"><div class="ma-discipline-cell">Boxing</div><div class="ma-discipline-cell">Grappling</div><div class="ma-discipline-cell">BJJ</div><div class="ma-discipline-cell">Muay Thai</div><div class="ma-discipline-cell">Karate</div><div class="ma-discipline-cell">Kung Fu</div></div>
+      <div class="ma-fighter-col-b"><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">BEGINNER</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">BEGINNER</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">BEGINNER</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">BEGINNER</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot filled-1"></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv1">NOVICE</span></div><div class="ma-skill-cell b"><div class="ma-dots"><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div><div class="ma-dot "></div></div><span class="ma-level-label lv0">UNTRAINED</span></div></div>
+    </div>
+  </div>
+    <div class="fight-details" id="details-p8">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;border-bottom:1px solid var(--border)">
+        <div class="analysis-panel">
+          <div class="panel-title">Analysis</div>
+          <div class="breakdown-text">Kamaka III brings UFC experience and familiarity with the octagon pace. Hope enters as the hungry newcomer trying to make an early impression. Kamaka's experience and comfort at this level should give him the edge, though newcomers always carry upset potential when motivated and prepared for their shot.</div>
+        </div>
+        <div class="bet-panel">
+          <div class="panel-title">Prediction & Betting</div>
+          <div class="bet-row"><span class="bet-key">Pick</span><span class="bet-val">Kamaka III — UFC experience is real in high-pressure situations</span></div>
+          <div class="bet-row"><span class="bet-key">Method</span><span class="bet-val">Decision</span></div>
+          <div class="bet-row"><span class="bet-key">Note</span><span class="bet-val caution">Skip betting — insufficient data on Hope to have an edge</span></div>
+          <div style="margin-top:12px"><span class="conf-badge LOW" style="font-size:14px">LOW</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div style="border-top:1px solid var(--border);padding:20px 32px;text-align:center;font-size:12px;color:var(--muted);font-family:'Share Tech Mono',monospace;max-width:1400px;margin:0 auto">
+  UFC VEGAS 115 · MOICANO VS DUNCAN · APRIL 4, 2026 · META APEX, LAS VEGAS · FOR ENTERTAINMENT PURPOSES ONLY · PLEASE GAMBLE RESPONSIBLY
+</div>
+
+<script>
+function switchTab(tab) {
+  document.getElementById('tab-main').classList.toggle('hidden', tab !== 'main');
+  document.getElementById('tab-prelims').classList.toggle('hidden', tab !== 'prelims');
+  document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', (i === 0 && tab === 'main') || (i === 1 && tab === 'prelims'));
+  });
+}
+
+function toggleFight(id) {
+  const details = document.getElementById('details-' + id);
+  const toggle = document.getElementById('toggle-' + id);
+  const isOpen = details.classList.contains('open');
+  details.classList.toggle('open', !isOpen);
+  if (toggle) toggle.classList.toggle('open', !isOpen);
+}
+</script>
+</body>
+</html>
